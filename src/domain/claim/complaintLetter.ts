@@ -31,7 +31,10 @@ function groupForLetter(findings: readonly Finding[]): LetterGroup[] {
     group.findings.push(item);
     groups.set(key, group);
   }
-  return [...groups.values()];
+  const total = (group: LetterGroup) => group.findings.reduce((sum, item) => sum + item.amountKobo, 0);
+  return [...groups.values()].sort(
+    (a, b) => Number(a.severity === 'review') - Number(b.severity === 'review') || total(b) - total(a),
+  );
 }
 
 function groupLines(group: LetterGroup, index: number): string {
@@ -79,6 +82,12 @@ export function complaintLetter(report: AuditReport, details: ClaimantDetails, t
     '',
     'Details (every charge is listed in the attached evidence file):',
     ...groupForLetter(report.findings).map(groupLines),
+    ...(report.unmatchedRefundKobo > 0
+      ? [
+          '',
+          `The statement also shows refunds of ${formatNaira(report.unmatchedRefundKobo)} for charges. If any of them cover the charges above, please deduct them from the refund.`,
+        ]
+      : []),
     '',
     'I request that you:',
     ...requests.map((line, index) => `${index + 1}. ${line}`),

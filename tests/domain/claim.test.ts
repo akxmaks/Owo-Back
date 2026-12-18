@@ -29,12 +29,12 @@ describe('claim documents', () => {
     expect(letter.endsWith('Ngozi Adeyemi')).toBe(true);
   });
 
-  it('exports evidence as CSV with escaped narrations', () => {
+  it('exports evidence as CSV with the refund on the charge row', () => {
     const csv = evidenceCsv(report, buildContext(prepareTransactions(rows), 'savings').byId);
     const lines = csv.split('\r\n');
-    expect(lines[0]).toBe('finding,type,date,narration,debit_ngn,credit_ngn,refund_ngn,rule_document,rule_section');
-    expect(lines[1]).toContain('"MOBILE TRF TO ADA, ""school"""');
-    expect(lines[1]).toContain(',10.00,');
+    expect(lines[0]).toBe('finding,type,row,date,narration,debit_ngn,credit_ngn,refund_ngn,rule_document,rule_section');
+    expect(lines[1]).toContain(',transaction,2026-06-01,"MOBILE TRF TO ADA, ""school""",3000.00,0.00,,');
+    expect(lines[2]).toContain(',charge,2026-06-01,NIP CHARGE,10.00,0.00,10.00,');
   });
 
   it('creates a calendar reminder 30 days after sending', () => {

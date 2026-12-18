@@ -58,3 +58,19 @@ describe('charges the bank already reversed', () => {
     expect(rows.map((row) => row.kind)).toEqual(['other_debit', 'other_credit']);
   });
 });
+
+describe('refunds in the complaint letter', () => {
+  it('asks the bank to deduct refunds it could not match', async () => {
+    const { complaintLetter } = await import('../../src/domain/claim/complaintLetter.ts');
+    const report = runAudit(
+      statement([
+        ['2026-06-01', 'MOBILE TRF TO ADA', 3000],
+        ['2026-06-01', 'NIP CHARGE', 10],
+        ['2026-06-30', 'REFUND OF EXCESS CHARGES', 0, 5],
+      ]),
+      'unknown',
+    );
+    const letter = complaintLetter(report, { fullName: 'Ada', bankName: 'Demo Bank', accountNumber: '' }, '2026-12-18');
+    expect(letter).toContain('refunds of ₦5.00 for charges');
+  });
+});
