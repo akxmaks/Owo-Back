@@ -4,7 +4,7 @@ type Tone = 'primary' | 'quiet' | 'outline';
 
 const TONES: Record<Tone, string> = {
   primary: 'bg-flag text-paper hover:bg-flag-deep disabled:bg-ink-soft/60',
-  quiet: 'bg-paper text-ink ring-1 ring-rule hover:ring-ink-soft',
+  quiet: 'bg-paper text-flag ring-1 ring-flag/35 hover:bg-flag-wash hover:ring-flag',
   outline: 'bg-transparent text-ink ring-1 ring-ink-soft/40 hover:ring-ink',
 };
 

@@ -128,8 +128,8 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
                   id={`column-${field}`}
                   value={picked ?? ''}
                   onChange={(event) => setPicks((current) => ({ ...current, [field]: event.target.value === '' ? null : Number(event.target.value) }))}
-                  className={`w-full min-w-0 rounded-lg border bg-paper px-3 py-3 text-base ${
-                    picked === null ? (optional ? 'border-rule text-ink-soft' : 'border-stamp text-stamp') : 'border-flag text-ink'
+                  className={`select-chevron w-full min-w-0 appearance-none rounded-lg border bg-paper py-3 pl-3 pr-10 text-base ${
+                    picked === null ? (optional ? 'border-rule text-ink-soft' : 'border-stamp text-stamp') : 'border-flag/45 text-ink'
                   }`}
                 >
                   <option value="">{optional ? 'Not in my statement' : 'Choose a column'}</option>

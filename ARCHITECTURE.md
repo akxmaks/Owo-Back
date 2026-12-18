@@ -161,7 +161,7 @@ owo-back/
 │   │   └── share/
 │   │       └── ShareCard.tsx           PNG for X, amount only
 │   └── ui/
-│       ├── theme.css                   tokens: light page, green header and actions, red only for overcharges
+│       ├── theme.css                   tokens: lavender page, deep purple header and actions, red only for overcharges
 │       ├── Button.tsx
 │       ├── Paper.tsx                   white card
 │       ├── Stamp.tsx                   rubber-stamp label with ink texture

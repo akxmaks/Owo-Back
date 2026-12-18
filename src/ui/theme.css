@@ -4,32 +4,50 @@
 @theme {
   --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-field: #0b5d3f;
-  --color-flag: #0a7a4b;
-  --color-flag-deep: #08613b;
-  --color-flag-wash: #e3f2ea;
-  --color-mint: #cfe8d9;
-  --color-page: #f1f4f2;
+  --color-field-deep: #17113d;
+  --color-field: #261c66;
+  --color-field-bright: #3d2793;
+  --color-flag: #4c22b8;
+  --color-flag-deep: #3b1a92;
+  --color-flag-wash: #eee9fc;
+  --color-mint: #d6ccfb;
+  --color-page: #f6f5fb;
   --color-paper: #ffffff;
-  --color-paper-shade: #f6f8f7;
-  --color-ink: #17201b;
-  --color-ink-soft: #55635b;
-  --color-rule: #dde5e0;
+  --color-paper-shade: #f9f8fd;
+  --color-ink: #15122e;
+  --color-ink-soft: #5c5977;
+  --color-rule: #e4e1f1;
   --color-stamp: #c8102e;
   --color-stamp-wash: #fbe3e6;
   --color-query: #a86a12;
   --color-query-wash: #fbefd9;
-  --color-context: #8fa89b;
+  --color-context: #aaa4cc;
 }
 
 @layer base {
   html {
-    background: var(--color-page);
+    background-color: var(--color-page);
+    background-image:
+      radial-gradient(circle at calc(100% + 3rem) 0, rgb(124 96 240 / 0.11) 0 12rem, transparent 12.1rem),
+      radial-gradient(circle at calc(100% + 3rem) 0, rgb(124 96 240 / 0.07) 0 19rem, transparent 19.1rem),
+      radial-gradient(circle at -3rem 100%, rgb(124 96 240 / 0.11) 0 12rem, transparent 12.1rem),
+      radial-gradient(circle at -3rem 100%, rgb(124 96 240 / 0.07) 0 19rem, transparent 19.1rem);
+    background-repeat: no-repeat;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-stretch: 100%;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  @media (max-width: 40rem) {
+    html {
+      background-image:
+        radial-gradient(circle at calc(100% + 3rem) 0, rgb(124 96 240 / 0.1) 0 7rem, transparent 7.1rem),
+        radial-gradient(circle at calc(100% + 3rem) 0, rgb(124 96 240 / 0.06) 0 11rem, transparent 11.1rem),
+        radial-gradient(circle at -3rem 100%, rgb(124 96 240 / 0.1) 0 7rem, transparent 7.1rem),
+        radial-gradient(circle at -3rem 100%, rgb(124 96 240 / 0.06) 0 11rem, transparent 11.1rem);
+    }
   }
 
   body {
@@ -65,8 +83,20 @@
   font-stretch: 75%;
 }
 
+@utility select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%234c22b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1rem;
+}
+
+@utility field-glow {
+  background-color: var(--color-field);
+  background-image: linear-gradient(155deg, var(--color-field-bright), var(--color-field) 50%, var(--color-field-deep));
+}
+
 @utility paper-shadow {
-  box-shadow: 0 1px 2px rgb(23 32 27 / 0.05), 0 10px 28px -16px rgb(23 32 27 / 0.22);
+  box-shadow: 0 1px 2px rgb(30 22 90 / 0.05), 0 12px 30px -16px rgb(30 22 90 / 0.25);
 }
 
 @media (prefers-reduced-motion: reduce) {

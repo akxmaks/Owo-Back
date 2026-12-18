@@ -162,11 +162,11 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
         two years of bank charges and order refunds. You can check your own charges today.
       </p>
 
-      <ol className="mt-10 grid gap-5 sm:grid-cols-3">
+      <ol className="mt-10 grid gap-5 sm:grid-cols-3 sm:gap-0">
         {STEPS.map((text, index) => (
-          <li key={text} className="flex gap-3 text-ink-soft sm:flex-col sm:gap-2">
-            <span className="text-3xl font-extrabold leading-none text-flag">{index + 1}</span>
-            <span className="leading-snug">{text}</span>
+          <li key={text} className="flex gap-3 sm:flex-col sm:gap-3 sm:border-l sm:border-rule sm:px-5 sm:first:border-l-0 sm:first:pl-0">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-flag text-xs font-bold text-paper">{index + 1}</span>
+            <span className="leading-snug text-ink">{text}</span>
           </li>
         ))}
       </ol>

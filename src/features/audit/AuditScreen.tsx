@@ -77,7 +77,7 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
         {!scanning && (
           <div className="mt-6 flex flex-wrap gap-3">
             <Button onClick={onClaim}>{owesMoney ? 'Claim it back' : 'See the details'}</Button>
-            <a href="#findings" className="inline-flex min-h-12 items-center rounded-full px-5 font-semibold text-ink ring-1 ring-rule hover:ring-ink-soft">
+            <a href="#findings" className="inline-flex min-h-12 items-center rounded-full bg-paper px-6 text-[0.95rem] font-semibold text-flag ring-1 ring-flag/35 hover:bg-flag-wash hover:ring-flag">
               See what we found
             </a>
           </div>

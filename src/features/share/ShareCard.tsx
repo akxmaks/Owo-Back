@@ -12,7 +12,7 @@ function appUrl(): string {
 const CardFace = forwardRef<HTMLDivElement, { owedKobo: Kobo }>(function CardFace({ owedKobo }, ref) {
   return (
     <div ref={ref} className="@container w-full">
-      <div className="relative flex aspect-[1200/630] w-full flex-col justify-between overflow-hidden bg-field p-[5cqw]">
+      <div className="relative flex aspect-[1200/630] w-full flex-col justify-between overflow-hidden field-glow p-[5cqw]">
         <span className="text-[2.6cqw] font-extrabold text-paper">Owo Back</span>
         <div className="w-[80cqw] rounded-[1.4cqw] bg-paper px-[4cqw] py-[3cqw] paper-shadow">
           <p className="text-[2.4cqw] text-ink-soft">My bank may owe me</p>

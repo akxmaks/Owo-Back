@@ -5,7 +5,7 @@ import { Stamp } from '../../ui/Stamp.tsx';
 import type { Slide, SlideTone, SlideValue } from './recapSlides.ts';
 
 export const TONE_CLASS: Record<SlideTone, string> = {
-  field: 'bg-field text-paper',
+  field: 'field-glow text-paper',
   ink: 'bg-ink text-paper',
   paper: 'bg-paper text-ink',
 };
