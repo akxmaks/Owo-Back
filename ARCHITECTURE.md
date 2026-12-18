@@ -80,17 +80,18 @@ owo-back/
 │   │   ├── link/
 │   │   │   └── linkFees.ts             attaches each fee to the transaction it belongs to
 │   │   ├── rules/
-│   │   │   ├── rule.ts                 Rule type, source reference
-│   │   │   ├── guide2020.ts            rules in force until 30 Apr 2026
-│   │   │   ├── guide2026.ts            rules in force from 1 May 2026
-│   │   │   ├── ruleSetFor.ts           picks the rule set by transaction date
+│   │   │   ├── rule.ts                 Rule and AuditContext types
+│   │   │   ├── sources.ts              CBN guide sections, links and effective dates
+│   │   │   ├── helpers.ts              fee filters, VAT share, finding builder
+│   │   │   ├── ruleSet.ts              every active rule; each rule knows its own dates
 │   │   │   └── checks/
-│   │   │       ├── transferFee.ts      fee above the band for the transfer amount
+│   │   │       ├── transferFee.ts      fee above the band for the transfer amount (2020 and 2026 bands)
+│   │   │       ├── transferLevy.ts     stamp duty / EMTL below ₦10,000 or charged to the wrong side
 │   │   │       ├── cardMaintenance.ts  card maintenance fee where not allowed
 │   │   │       ├── emailAlert.ts       charge for email alerts
-│   │   │       ├── accountMaintenance.ts  above the per-mille cap
+│   │   │       ├── accountMaintenance.ts  above the per-mille cap, or on savings
 │   │   │       ├── duplicateFee.ts     same fee twice on one transaction
-│   │   │       └── smsAlert.ts         SMS charges flagged for review, not as violations
+│   │   │       └── smsAlert.ts         SMS charges flagged for review, not as overcharges
 │   │   ├── audit/
 │   │   │   ├── finding.ts              Finding, Severity, AuditReport types
 │   │   │   └── runAudit.ts             ClassifiedTransaction[] → AuditReport
@@ -154,47 +155,61 @@ interface Transaction {
 }
 
 type FeeKind =
-  | 'transfer_fee' | 'sms_alert' | 'email_alert' | 'card_maintenance'
-  | 'account_maintenance' | 'emtl' | 'stamp_duty' | 'vat' | 'atm_fee' | 'other_fee';
+  | 'transfer_fee' | 'vat' | 'stamp_duty' | 'emtl' | 'sms_alert' | 'email_alert'
+  | 'card_maintenance' | 'account_maintenance' | 'atm_fee' | 'other_fee';
+
+type MovementKind = 'transfer_out' | 'transfer_in' | 'pos' | 'atm' | 'other_debit' | 'other_credit';
 
 type ClassifiedTransaction =
-  | (Transaction & { kind: 'fee'; feeKind: FeeKind; parentId: string | null })
-  | (Transaction & { kind: 'transfer_out' | 'transfer_in' | 'pos' | 'atm' | 'other' });
+  | (Transaction & { kind: 'fee'; feeKind: FeeKind; parentId: string | null; linkConfidence: 'reference' | 'adjacent' | null })
+  | (Transaction & { kind: MovementKind });
+
+type AccountType = 'savings' | 'current' | 'unknown';
 
 interface SourceRef {
-  document: string;                       // e.g. "CBN Guide to Charges 2026"
-  section: string;
+  document: string;                       // e.g. "CBN Guide to Charges 2026 (effective 1 May 2026)"
+  section: string;                        // e.g. "7.2.2 Inter-bank transfers: …"
   url: string;
+}
+
+interface AuditContext {
+  transactions: ClassifiedTransaction[];
+  byId: Map<string, ClassifiedTransaction>;
+  fees: FeeTransaction[];
+  vatByParent: Map<string, FeeTransaction[]>;  // VAT rows keyed by the fee they belong to
+  accountType: AccountType;
 }
 
 interface Rule {
   id: string;
-  title: string;
-  effectiveFrom: string;
-  effectiveTo: string | null;
-  source: SourceRef;
-  check: (ctx: AuditContext) => Finding[];
+  check: (context: AuditContext) => Finding[];  // each rule filters by its own effective dates
 }
 
 type Severity = 'overcharge' | 'duplicate' | 'review';
 
 interface Finding {
-  id: string;
+  id: string;                             // `${ruleId}:${primaryId}`
   ruleId: string;
   severity: Severity;                     // only 'overcharge' and 'duplicate' count toward the total
+  feeKind: FeeKind;
+  date: string;
   title: string;
   explanation: string;
-  amountKobo: Kobo;                       // what may be owed for this finding
+  primaryId: string;                      // the fee (or month/quarter) the money belongs to
+  amountKobo: Kobo;                       // what may be owed, including the matching VAT
   evidence: string[];                     // Transaction ids
   source: SourceRef;
 }
 
 interface AuditReport {
   period: { from: string; to: string };
+  transactionCount: number;
+  feeCount: number;
   totalFeesKobo: Kobo;
-  owedKobo: Kobo;
-  findings: Finding[];
+  owedKobo: Kobo;                         // each primaryId counted once, at its highest amount
+  reviewKobo: Kobo;
   byFeeKind: Record<FeeKind, Kobo>;
+  findings: Finding[];
 }
 
 interface ColumnMapping {
@@ -208,7 +223,7 @@ interface ColumnMapping {
 
 ## Conventions
 
-- **Money** is always integer kobo inside `domain/`. Formatting to ₦ happens only in the UI.
+- **Money** is always integer kobo. `formatNaira` in `domain/money.ts` is the only place that turns kobo into ₦ text.
 - **Dates** are ISO strings inside `domain/`. Parsing of local formats happens only in `parsing/normalize.ts`.
 - **Errors** cross layers as `Result<T, E>`; no throws between layers. Parsing errors carry the row index.
 - **Wording**: the app never says a bank "broke the law". Findings are "possible overcharge", "duplicate charge" or "worth checking", each with the exact rule and source.
