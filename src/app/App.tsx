@@ -4,10 +4,12 @@ import { ClaimScreen } from '../features/claim/ClaimScreen.tsx';
 import { MappingScreen } from '../features/mapping/MappingScreen.tsx';
 import { UploadScreen } from '../features/upload/UploadScreen.tsx';
 import { Logo } from '../ui/Logo.tsx';
+import { useOfflineReady } from './offline.ts';
 import { useAuditFlow } from './useAuditFlow.ts';
 
 export function App() {
   const flow = useAuditFlow();
+  const offlineReady = useOfflineReady();
   const showRestart = flow.step === 'audit' || flow.step === 'claim';
 
   useEffect(() => {
@@ -33,6 +35,7 @@ export function App() {
             <UploadScreen
               busy={flow.busy}
               error={flow.error}
+              offlineReady={offlineReady}
               locked={flow.locked ? { fileName: flow.locked.file.name, wrongPassword: flow.locked.wrongPassword } : null}
               onFile={flow.openFile}
               onSample={flow.openSample}

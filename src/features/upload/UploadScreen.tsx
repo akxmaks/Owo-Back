@@ -11,6 +11,7 @@ interface LockedInfo {
 interface UploadScreenProps {
   busy: boolean;
   error: string | null;
+  offlineReady: boolean;
   locked: LockedInfo | null;
   onFile: (file: File) => void;
   onSample: () => void;
@@ -73,7 +74,7 @@ function UnlockForm({ locked, busy, onUnlock, onCancel }: { locked: LockedInfo; 
   );
 }
 
-export function UploadScreen({ busy, error, locked, onFile, onSample, onUnlock, onCancelUnlock }: UploadScreenProps) {
+export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSample, onUnlock, onCancelUnlock }: UploadScreenProps) {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -136,7 +137,17 @@ export function UploadScreen({ busy, error, locked, onFile, onSample, onUnlock, 
                 event.target.value = '';
               }}
             />
-            <p className="text-sm text-ink-soft">Your statement stays on this device. Nothing is uploaded.</p>
+            <p className="text-sm text-ink-soft">
+              Your statement stays on this device. Nothing is uploaded.
+              {offlineReady && (
+                <span className="mt-1 flex items-center gap-1.5 font-medium text-flag">
+                  <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0">
+                    <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  Works offline too. Try it in airplane mode.
+                </span>
+              )}
+            </p>
           </div>
         )}
         {error && !locked && (

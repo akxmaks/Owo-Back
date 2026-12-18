@@ -1,0 +1,15 @@
+{
+  "name": "Owo Back: your bank may owe you",
+  "short_name": "Owo Back",
+  "description": "Check your bank statement against the CBN Guide to Charges. Works offline. Your statement never leaves your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f4f2",
+  "theme_color": "#0b5d3f",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
