@@ -56,11 +56,20 @@ export function StatementScan({ transactions, marks, durationMs, onDone }: State
   const visible = sequence.slice(Math.max(0, count - VISIBLE), count);
 
   return (
-    <Paper className="relative overflow-hidden" aria-label="Checking your statement">
-      <div className="flex items-center justify-between border-b border-rule bg-paper-shade px-4 py-2.5 text-sm text-ink-soft">
-        <span>Checking charge by charge</span>
-        <span className="tabular">
-          {Math.min(count, sequence.length)} / {sequence.length}
+    <Paper className="overflow-hidden" aria-label="Checking your statement">
+      <div className="flex items-center justify-between gap-3 border-b border-rule bg-paper-shade px-4 py-2 text-sm text-ink-soft">
+        <span className="min-w-0 truncate">Checking each charge</span>
+        <span className="flex shrink-0 items-center gap-3">
+          <span className="tabular whitespace-nowrap">
+            {Math.min(count, sequence.length)} / {sequence.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => setCount(sequence.length)}
+            className="rounded-full bg-paper px-3 py-1 text-xs font-semibold text-ink-soft ring-1 ring-rule hover:text-ink"
+          >
+            Skip
+          </button>
         </span>
       </div>
       <ol className="flex flex-col justify-end overflow-hidden" style={{ height: VISIBLE * ROW_HEIGHT }}>
@@ -70,28 +79,19 @@ export function StatementScan({ transactions, marks, durationMs, onDone }: State
           return (
             <li
               key={row.id}
-              className={`relative flex shrink-0 items-center gap-3 border-b border-rule px-4 text-sm ${flagged ? 'bg-stamp-wash/60' : ''}`}
+              className={`flex shrink-0 items-center gap-3 border-b border-rule px-4 text-sm ${flagged ? 'bg-stamp-wash/60' : ''}`}
               style={{ height: ROW_HEIGHT }}
             >
-              <span className="tabular w-12 shrink-0 text-ink-soft">{shortDate(row.date)}</span>
+              <span className="tabular hidden w-12 shrink-0 text-ink-soft sm:inline">{shortDate(row.date)}</span>
               <span className="min-w-0 flex-1 truncate">{row.narration}</span>
-              <span className="tabular shrink-0 font-medium">{row.debit > 0 ? `−${formatNaira(row.debit)}` : `+${formatNaira(row.credit)}`}</span>
               {mark && (
-                <span className="pointer-events-none absolute right-24 top-1/2 -translate-y-1/2 sm:right-36">
-                  <Stamp label={STAMP_LABEL[mark]} tone={mark === 'review' ? 'query' : 'overcharge'} />
-                </span>
+                <Stamp label={STAMP_LABEL[mark]} tone={mark === 'review' ? 'query' : 'overcharge'} rotate={-4} className="shrink-0" />
               )}
+              <span className="tabular shrink-0 font-medium">{row.debit > 0 ? `−${formatNaira(row.debit)}` : `+${formatNaira(row.credit)}`}</span>
             </li>
           );
         })}
       </ol>
-      <button
-        type="button"
-        onClick={() => setCount(sequence.length)}
-        className="absolute bottom-2 right-3 rounded-full bg-paper/90 px-3 py-1 text-xs font-semibold text-ink-soft ring-1 ring-rule hover:text-ink"
-      >
-        Skip
-      </button>
     </Paper>
   );
 }
