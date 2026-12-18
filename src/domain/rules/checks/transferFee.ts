@@ -25,7 +25,6 @@ export function transferFeeRule(config: TransferFeeConfig): Rule {
         if (fee.debit <= allowed + TOLERANCE_KOBO) return [];
 
         const { amount, evidence } = owedWithVat(context, fee, fee.debit - allowed);
-        const limitText = limit === 0 ? 'free' : `${formatNaira(limit)}`;
         return [
           finding({
             ruleId: config.ruleId,
@@ -33,7 +32,10 @@ export function transferFeeRule(config: TransferFeeConfig): Rule {
             fee,
             primaryId: fee.id,
             title: 'Transfer fee above the CBN limit',
-            explanation: `${formatNaira(fee.debit)} was charged on a ${formatNaira(parent.debit)} transfer. The limit for this amount is ${limitText}.`,
+            explanation:
+              limit === 0
+                ? `${formatNaira(fee.debit)} was charged on a ${formatNaira(parent.debit)} transfer. Transfers of ₦5,000 and below are free.`
+                : `${formatNaira(fee.debit)} was charged on a ${formatNaira(parent.debit)} transfer. The limit for this amount is ${formatNaira(limit)}.`,
             amountKobo: amount,
             evidence: [parent.id, ...evidence],
             source: config.source,

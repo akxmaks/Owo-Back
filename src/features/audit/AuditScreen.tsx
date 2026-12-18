@@ -81,8 +81,7 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
             <div className="border-b border-rule px-5 pb-4 pt-6 sm:px-6">
               <h2 className="wide text-xl font-bold">What we found</h2>
               <p className="mt-1 text-sm text-ink-soft">
-                Open a line to see each charge, the rule it breaks and the link to the CBN document. A charge that appears in
-                two lines is counted once in the total.
+                Open a line to see each charge, the rule it breaks and the link to the CBN document.
               </p>
             </div>
             {groups.length > 0 ? (

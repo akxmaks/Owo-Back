@@ -18,7 +18,7 @@ export const transferLevy2026: Rule = {
 
       const { amount, evidence } = owedWithVat(context, fee, fee.debit);
       const explanation = chargedToReceiver
-        ? `${formatNaira(fee.debit)} stamp duty was taken from money you received. Since 1 January 2026 the sender pays it.`
+        ? `${formatNaira(fee.debit)} stamp duty was taken from money received. Since 1 January 2026 the sender pays it.`
         : `${formatNaira(fee.debit)} stamp duty was charged on a ${formatNaira(parent.debit)} transfer. Transfers below ₦10,000 are exempt.`;
 
       return [
@@ -52,7 +52,7 @@ export const transferLevy2020: Rule = {
           fee,
           primaryId: fee.id,
           title: 'Transfer levy on money below ₦10,000',
-          explanation: `${formatNaira(fee.debit)} levy was taken from ${formatNaira(parent.credit)} you received. The levy applies only from ₦10,000.`,
+          explanation: `${formatNaira(fee.debit)} levy was taken from ${formatNaira(parent.credit)} received. The levy applies only from ₦10,000.`,
           amountKobo: amount,
           evidence: [parent.id, ...evidence],
           source: SOURCES.emtl,

@@ -1,4 +1,4 @@
-import { quarterKey } from '../../dates.ts';
+import { formatQuarter, quarterKey } from '../../dates.ts';
 import { formatNaira, naira, sumKobo } from '../../money.ts';
 import { finding, feesInRange, groupBy, owedWithVat, TOLERANCE_KOBO } from '../helpers.ts';
 import type { Rule } from '../rule.ts';
@@ -61,7 +61,7 @@ export const cardMaintenance2020: Rule = {
           fee: first,
           primaryId: `card-${quarter}`,
           title: 'Card maintenance above ₦50 per quarter',
-          explanation: `${formatNaira(charged)} was charged for card maintenance in ${quarter}. The maximum is ₦50 per quarter.`,
+          explanation: `${formatNaira(charged)} was charged for card maintenance in ${formatQuarter(quarter)}. The maximum is ₦50 per quarter.`,
           amountKobo: sumKobo(parts.map((part) => part.amount)),
           evidence: parts.flatMap((part) => part.evidence),
           source: SOURCES.card2020,

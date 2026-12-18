@@ -149,18 +149,24 @@ describe('account maintenance', () => {
 });
 
 describe('duplicates and totals', () => {
-  it('flags a fee charged twice for one transfer and counts each kobo once', () => {
+  it('flags a fee charged twice for one transfer and reports each kobo once', () => {
     const report = audit([
       ['2026-06-01', 'MOBILE TRF TO ADA', 3000],
       ['2026-06-01', 'NIP CHARGE', 10],
       ['2026-06-01', 'NIP CHARGE', 10],
     ]);
-    expect(rules(report)).toEqual([
-      'transfer-fee-2026:overcharge:1000',
-      'transfer-fee-2026:overcharge:1000',
-      'duplicate-fee:duplicate:1000',
-    ]);
+    expect(rules(report)).toEqual(['transfer-fee-2026:overcharge:1000', 'duplicate-fee:duplicate:1000']);
     expect(report.owedKobo).toBe(2000);
+  });
+
+  it('keeps the larger finding when two rules flag the same charge', () => {
+    const report = audit([
+      ['2026-06-01', 'MOBILE TRF TO EMEKA', 20000],
+      ['2026-06-01', 'NIP CHARGE', 25],
+      ['2026-06-01', 'NIP CHARGE', 25],
+    ]);
+    expect(rules(report)).toEqual(['transfer-fee-2026:overcharge:1425', 'duplicate-fee:duplicate:2500']);
+    expect(report.owedKobo).toBe(3925);
   });
 
   it('summarises fees by kind', () => {

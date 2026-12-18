@@ -32,3 +32,12 @@ export function formatLongDate(date: IsoDate): string {
 export function todayIso(): IsoDate {
   return new Date().toISOString().slice(0, 10);
 }
+
+export function formatMonth(month: string): string {
+  return new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+export function formatQuarter(quarter: string): string {
+  const [year, q] = quarter.split('-');
+  return `${q} ${year}`;
+}

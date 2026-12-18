@@ -20,7 +20,7 @@ export const smsAlert: Rule = {
         fee: latest,
         primaryId: 'sms-summary',
         title: 'SMS alert charges worth checking',
-        explanation: `You paid ${formatNaira(total)} for SMS alerts across ${months} month${months === 1 ? '' : 's'}. Banks may only charge the actual cost of each SMS. Ask your bank to show how this was calculated.`,
+        explanation: `${formatNaira(total)} was charged for SMS alerts across ${months} month${months === 1 ? '' : 's'}. Banks may only charge the actual cost of each SMS.`,
         amountKobo: total,
         evidence: fees.map((fee) => fee.id),
         source: latest.date >= '2026-05-01' ? SOURCES.sms2026 : SOURCES.sms2020,

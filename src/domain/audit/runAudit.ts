@@ -31,12 +31,20 @@ export function buildContext(transactions: readonly ClassifiedTransaction[], acc
   };
 }
 
-function owedTotal(findings: readonly Finding[]): Kobo {
-  const owedByPrimary = new Map<string, Kobo>();
+const PREFERRED_ON_TIE = { duplicate: 0, overcharge: 1, review: 2 } as const;
+
+export function distinctFindings(findings: readonly Finding[]): Finding[] {
+  const best = new Map<string, Finding>();
   for (const item of findings.filter(countsTowardOwed)) {
-    owedByPrimary.set(item.primaryId, Math.max(owedByPrimary.get(item.primaryId) ?? 0, item.amountKobo));
+    const current = best.get(item.primaryId);
+    const better =
+      !current ||
+      item.amountKobo > current.amountKobo ||
+      (item.amountKobo === current.amountKobo && PREFERRED_ON_TIE[item.severity] < PREFERRED_ON_TIE[current.severity]);
+    if (better) best.set(item.primaryId, item);
   }
-  return sumKobo([...owedByPrimary.values()]);
+  const kept = new Set(best.values());
+  return findings.filter((item) => !countsTowardOwed(item) || kept.has(item));
 }
 
 function totalsByFeeKind(fees: readonly FeeTransaction[]): Record<FeeKind, Kobo> {
@@ -51,9 +59,9 @@ export function auditClassified(
   rules: readonly Rule[] = RULES,
 ): AuditReport {
   const context = buildContext(transactions, accountType);
-  const findings = rules
-    .flatMap((rule) => rule.check(context))
-    .sort((a, b) => a.date.localeCompare(b.date) || SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
+  const findings = distinctFindings(rules.flatMap((rule) => rule.check(context))).sort(
+    (a, b) => a.date.localeCompare(b.date) || SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity],
+  );
   const dates = transactions.map((row) => row.date).sort();
 
   return {
@@ -61,7 +69,7 @@ export function auditClassified(
     transactionCount: transactions.length,
     feeCount: context.fees.length,
     totalFeesKobo: sumKobo(context.fees.map((fee) => fee.debit)),
-    owedKobo: owedTotal(findings),
+    owedKobo: sumKobo(findings.filter(countsTowardOwed).map((item) => item.amountKobo)),
     reviewKobo: sumKobo(findings.filter((item) => item.severity === 'review').map((item) => item.amountKobo)),
     byFeeKind: totalsByFeeKind(context.fees),
     findings,

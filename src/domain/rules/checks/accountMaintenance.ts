@@ -1,4 +1,4 @@
-import { monthKey } from '../../dates.ts';
+import { formatMonth, monthKey } from '../../dates.ts';
 import { formatNaira, perMille, sumKobo } from '../../money.ts';
 import { isMovement } from '../../transaction.ts';
 import { finding, feesInRange, groupBy, owedWithVat, TOLERANCE_KOBO } from '../helpers.ts';
@@ -38,8 +38,8 @@ export const accountMaintenance: Rule = {
       const parts = monthFees.map((fee) => owedWithVat(context, fee, Math.round((excess * fee.debit) / charged)));
       const source = month >= '2026-05' ? SOURCES.camf2026 : SOURCES.camf2020;
       const explanation = isSavings
-        ? `${formatNaira(charged)} was charged as account maintenance in ${month}. This fee applies only to current accounts.`
-        : `${formatNaira(charged)} was charged as account maintenance in ${month}. At ₦${rate} per mille of your ${formatNaira(thirdPartyDebits(context, month))} in debits, the most allowed is ${formatNaira(cap)}.`;
+        ? `${formatNaira(charged)} was charged as account maintenance in ${formatMonth(month)}. This fee applies only to current accounts.`
+        : `${formatNaira(charged)} was charged as account maintenance in ${formatMonth(month)}. At ₦${rate} per mille of ${formatNaira(thirdPartyDebits(context, month))} in debits that month, the most allowed is ${formatNaira(cap)}.`;
 
       return [
         finding({

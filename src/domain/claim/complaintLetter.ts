@@ -17,9 +17,34 @@ export function maskAccountNumber(accountNumber: string): string {
   return accountNumber.trim() || '[account number]';
 }
 
-function findingLine(item: Finding, index: number): string {
-  const amount = item.severity === 'review' ? 'Please explain this charge.' : `Amount to refund: ${formatNaira(item.amountKobo)}.`;
-  return `${index + 1}. ${formatLongDate(item.date)} — ${item.title}. ${item.explanation} ${amount}\n   Rule: ${item.source.document}, ${item.source.section}.`;
+interface LetterGroup {
+  title: string;
+  severity: Finding['severity'];
+  findings: Finding[];
+}
+
+function groupForLetter(findings: readonly Finding[]): LetterGroup[] {
+  const groups = new Map<string, LetterGroup>();
+  for (const item of findings) {
+    const key = `${item.severity}|${item.title}|${item.source.section}`;
+    const group = groups.get(key) ?? { title: item.title, severity: item.severity, findings: [] };
+    group.findings.push(item);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
+function groupLines(group: LetterGroup, index: number): string {
+  const first = group.findings[0]!;
+  const last = group.findings[group.findings.length - 1]!;
+  const count = group.findings.length;
+  const when = count === 1 ? formatLongDate(first.date) : `${count} charges between ${formatLongDate(first.date)} and ${formatLongDate(last.date)}`;
+  const amount =
+    group.severity === 'review'
+      ? 'Please explain how these charges were calculated.'
+      : `Amount to refund: ${formatNaira(group.findings.reduce((total, item) => total + item.amountKobo, 0))}.`;
+  const example = count === 1 ? first.explanation : `For example: ${first.explanation}`;
+  return `${index + 1}. ${group.title} — ${when}. ${example} ${amount}\n   Rule: ${first.source.document}, ${first.source.section}.`;
 }
 
 export function complaintSubject(details: ClaimantDetails): string {
@@ -52,8 +77,8 @@ export function complaintLetter(report: AuditReport, details: ClaimantDetails, t
     `Charges concerned: ${refundable.size}, totalling ${formatNaira(report.owedKobo)}.`,
     ...(review.length > 0 ? [`Charges to explain: ${review.length}.`] : []),
     '',
-    'Details:',
-    ...report.findings.map(findingLine),
+    'Details (every charge is listed in the attached evidence file):',
+    ...groupForLetter(report.findings).map(groupLines),
     '',
     'I request that you:',
     ...requests.map((line, index) => `${index + 1}. ${line}`),
