@@ -1,12 +1,20 @@
-import { useRef, useState, type DragEvent } from 'react';
+import { useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { Button } from '../../ui/Button.tsx';
 import { Paper } from '../../ui/Paper.tsx';
+
+interface LockedInfo {
+  fileName: string;
+  wrongPassword: boolean;
+}
 
 interface UploadScreenProps {
   busy: boolean;
   error: string | null;
+  locked: LockedInfo | null;
   onFile: (file: File) => void;
   onSample: () => void;
+  onUnlock: (password: string) => void;
+  onCancelUnlock: () => void;
 }
 
 const STEPS = [
@@ -15,7 +23,56 @@ const STEPS = [
   'Send the ready complaint letter and evidence to your bank.',
 ];
 
-export function UploadScreen({ busy, error, onFile, onSample }: UploadScreenProps) {
+const ACCEPTED =
+  '.pdf,.csv,.xlsx,.xls,.html,application/pdf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel';
+
+function UnlockForm({ locked, busy, onUnlock, onCancel }: { locked: LockedInfo; busy: boolean; onUnlock: (password: string) => void; onCancel: () => void }) {
+  const [password, setPassword] = useState('');
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (password !== '') onUnlock(password);
+  };
+
+  return (
+    <form onSubmit={submit} className="px-3 py-5 sm:px-5 sm:py-6">
+      <p className="text-2xl font-bold leading-tight tracking-[-0.01em]">This statement is locked</p>
+      <p className="mt-2 max-w-[52ch] break-words leading-relaxed text-ink-soft">
+        <span className="font-semibold text-ink">{locked.fileName}</span> needs a password. Banks usually send it with the
+        statement, in the email or in the app. It is used only on this device.
+      </p>
+      <label htmlFor="statement-password" className="mt-6 block font-semibold">
+        Password
+      </label>
+      <input
+        id="statement-password"
+        type="password"
+        autoComplete="off"
+        autoFocus
+        value={password}
+        onChange={(event) => setPassword(event.target.value)}
+        aria-invalid={locked.wrongPassword}
+        aria-describedby={locked.wrongPassword ? 'statement-password-error' : undefined}
+        className={`mt-2 w-full max-w-sm rounded-lg border bg-paper px-3 py-3 text-base ${locked.wrongPassword ? 'border-stamp' : 'border-rule'}`}
+      />
+      {locked.wrongPassword && (
+        <p id="statement-password-error" role="alert" className="mt-2 text-sm font-medium text-stamp">
+          That password did not work. Check it and try again.
+        </p>
+      )}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button type="submit" disabled={busy || password === ''}>
+          {busy ? 'Opening…' : 'Open statement'}
+        </Button>
+        <Button tone="quiet" disabled={busy} onClick={onCancel}>
+          Choose another file
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export function UploadScreen({ busy, error, locked, onFile, onSample, onUnlock, onCancelUnlock }: UploadScreenProps) {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -37,43 +94,47 @@ export function UploadScreen({ busy, error, onFile, onSample }: UploadScreenProp
       </p>
 
       <Paper className="mt-10 p-3 sm:p-4">
-        <div
-          onDragOver={(event) => {
-            event.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={drop}
-          className={`flex flex-col items-start gap-5 rounded-lg border-2 border-dashed px-5 py-8 transition-colors sm:px-8 sm:py-10 ${
-            dragging ? 'border-flag bg-flag-wash' : 'border-rule'
-          }`}
-        >
-          <div>
-            <p className="text-2xl font-bold leading-tight tracking-[-0.01em]">Drop your statement here</p>
-            <p className="mt-1 text-ink-soft">PDF, Excel or CSV from any Nigerian bank.</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Button disabled={busy} onClick={() => input.current?.click()}>
-              {busy ? 'Reading statement…' : 'Choose statement'}
-            </Button>
-            <Button tone="quiet" disabled={busy} onClick={onSample}>
-              Try a sample statement
-            </Button>
-          </div>
-          <input
-            ref={input}
-            type="file"
-            accept=".pdf,.csv,.xlsx,application/pdf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            className="hidden"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              if (file) onFile(file);
-              event.target.value = '';
+        {locked ? (
+          <UnlockForm locked={locked} busy={busy} onUnlock={onUnlock} onCancel={onCancelUnlock} />
+        ) : (
+          <div
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
             }}
-          />
-          <p className="text-sm text-ink-soft">Your statement stays on this device. Nothing is uploaded.</p>
-        </div>
-        {error && (
+            onDragLeave={() => setDragging(false)}
+            onDrop={drop}
+            className={`flex flex-col items-start gap-5 rounded-lg border-2 border-dashed px-5 py-8 transition-colors sm:px-8 sm:py-10 ${
+              dragging ? 'border-flag bg-flag-wash' : 'border-rule'
+            }`}
+          >
+            <div>
+              <p className="text-2xl font-bold leading-tight tracking-[-0.01em]">Drop your statement here</p>
+              <p className="mt-1 text-ink-soft">PDF, Excel or CSV from any Nigerian bank.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Button disabled={busy} onClick={() => input.current?.click()}>
+                {busy ? 'Reading statement…' : 'Choose statement'}
+              </Button>
+              <Button tone="quiet" disabled={busy} onClick={onSample}>
+                Try a sample statement
+              </Button>
+            </div>
+            <input
+              ref={input}
+              type="file"
+              accept={ACCEPTED}
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) onFile(file);
+                event.target.value = '';
+              }}
+            />
+            <p className="text-sm text-ink-soft">Your statement stays on this device. Nothing is uploaded.</p>
+          </div>
+        )}
+        {error && !locked && (
           <p role="alert" className="mx-2 mt-3 rounded-lg bg-stamp-wash px-4 py-3 text-sm font-medium text-stamp">
             {error}
           </p>

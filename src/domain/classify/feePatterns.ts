@@ -32,6 +32,12 @@ export const MOVEMENT_PATTERNS: readonly { kind: MovementKind; pattern: RegExp }
   { kind: 'pos', pattern: /\bpos\b|\bweb\s*purchase\b|\bpurchase\b|\bmerchant\b/i },
 ];
 
+export const VAT_INCLUDED = /(\+|&|\band\b|\bincl\w*\.?|\bwith)\s*(of\s*)?vat\b/i;
+
+export const REVERSAL_WORDS = /\b(rev|reversal|reversed|rvsl|rvs|refund|refunded|reimburse\w*)\b/i;
+
+export const FEE_WORDS = /\b(charges?|fees?|comm(ission)?|levy|duty|vat|sms|alerts?|maint\w*|cot|camf|emtl)\b/i;
+
 export const TRANSFER_WORDS = /\b(nip|nibss|trf|transfer|tfr|ft|mobile|ussd|instant|from|to)\b/i;
 
 export const MAX_FEE_KOBO: Readonly<Record<FeeKind, number>> = {

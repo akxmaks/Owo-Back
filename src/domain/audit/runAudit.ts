@@ -1,10 +1,12 @@
 import { classifyAll } from '../classify/classifyTransaction.ts';
 import { linkFees } from '../link/linkFees.ts';
+import { isFeeRefund, matchReversals } from '../link/matchReversals.ts';
 import { sumKobo, type Kobo } from '../money.ts';
 import { RULES } from '../rules/ruleSet.ts';
 import type { AuditContext, Rule } from '../rules/rule.ts';
 import {
   FEE_KINDS,
+  isActiveFee,
   isFee,
   type AccountType,
   type ClassifiedTransaction,
@@ -17,7 +19,7 @@ import { countsTowardOwed, type AuditReport, type Finding } from './finding.ts';
 const SEVERITY_ORDER = { overcharge: 0, duplicate: 1, review: 2 } as const;
 
 export function buildContext(transactions: readonly ClassifiedTransaction[], accountType: AccountType): AuditContext {
-  const fees = transactions.filter(isFee);
+  const fees = transactions.filter(isActiveFee);
   const vatByParent = new Map<string, FeeTransaction[]>();
   for (const vat of fees.filter((fee) => fee.feeKind === 'vat' && fee.parentId)) {
     vatByParent.set(vat.parentId!, [...(vatByParent.get(vat.parentId!) ?? []), vat]);
@@ -63,6 +65,9 @@ export function auditClassified(
     (a, b) => a.date.localeCompare(b.date) || SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity],
   );
   const dates = transactions.map((row) => row.date).sort();
+  const reversed = transactions.filter(isFee).filter((fee) => fee.reversedBy !== null);
+  const usedRefunds = new Set(reversed.map((fee) => fee.reversedBy));
+  const unmatchedRefunds = transactions.filter((row) => isFeeRefund(row) && !usedRefunds.has(row.id));
 
   return {
     period: { from: dates[0] ?? '', to: dates[dates.length - 1] ?? '' },
@@ -72,12 +77,15 @@ export function auditClassified(
     owedKobo: sumKobo(findings.filter(countsTowardOwed).map((item) => item.amountKobo)),
     reviewKobo: sumKobo(findings.filter((item) => item.severity === 'review').map((item) => item.amountKobo)),
     byFeeKind: totalsByFeeKind(context.fees),
+    reversedFeeCount: reversed.filter((fee) => fee.feeKind !== 'vat').length,
+    reversedKobo: sumKobo(reversed.map((fee) => fee.debit)),
+    unmatchedRefundKobo: sumKobo(unmatchedRefunds.map((row) => row.credit)),
     findings,
   };
 }
 
 export function prepareTransactions(transactions: readonly Transaction[]): ClassifiedTransaction[] {
-  return linkFees(classifyAll(transactions));
+  return matchReversals(linkFees(classifyAll(transactions)));
 }
 
 export function runAudit(transactions: readonly Transaction[], accountType: AccountType): AuditReport {

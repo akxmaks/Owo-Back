@@ -8,17 +8,19 @@ Owo Back reads a Nigerian bank statement, checks every charge against the CBN Gu
 
 ```mermaid
 flowchart LR
-    F[Statement file<br/>PDF / XLSX / CSV] --> D{detectFormat}
-    D -->|PDF| P[pdf.js<br/>text items → rows]
+    F[Statement file<br/>PDF / XLSX / CSV / HTML .xls] --> D{detectFormat}
+    D -->|PDF, password if locked| P[pdf.js<br/>text items → rows]
     D -->|XLSX| X[parseXlsx]
     D -->|CSV| C[parseCsv]
-    P & X & C --> T[RawTable]
+    D -->|HTML or XML .xls| H[parseMarkupTable]
+    P & X & C & H --> T[RawTable]
     T --> G[guessColumns]
     G --> M[Column mapping<br/>user confirms]
     M --> N[normalize<br/>→ Transaction]
     N --> CL[classify<br/>fee kind by narration]
     CL --> L[linkFees<br/>fee → parent transaction]
-    L --> A[runAudit<br/>rule set by date]
+    L --> RV[matchReversals<br/>drop fees the bank refunded]
+    RV --> A[runAudit<br/>rule set by date]
     A --> R[AuditReport]
     R --> UI1[Audit screen<br/>timeline + owed counter]
     R --> UI2[Claim screen<br/>letter PDF · evidence CSV · reminder .ics]
@@ -80,7 +82,8 @@ owo-back/
 │   │   │   ├── feePatterns.ts          narration patterns per fee kind
 │   │   │   └── classifyTransaction.ts  Transaction → ClassifiedTransaction
 │   │   ├── link/
-│   │   │   └── linkFees.ts             attaches each fee to the transaction it belongs to
+│   │   │   ├── linkFees.ts             attaches each fee to the transaction it belongs to
+│   │   │   └── matchReversals.ts       marks fees the bank already refunded, so they are not claimed
 │   │   ├── rules/
 │   │   │   ├── rule.ts                 Rule and AuditContext types
 │   │   │   ├── sources.ts              CBN guide sections, links and effective dates
@@ -103,28 +106,29 @@ owo-back/
 │   │       └── reminderIcs.ts          30-day escalation reminder
 │   ├── parsing/
 │   │   ├── rawTable.ts                 RawTable, StatementFormat, ParseIssue types
-│   │   ├── readStatement.ts            File → RawTable (picks the reader, loads heavy ones lazily)
-│   │   ├── detectFormat.ts             PDF / XLSX / CSV by bytes and extension
+│   │   ├── readStatement.ts            File (+ PDF password) → RawTable or ReadError (locked, wrong password, failed)
+│   │   ├── detectFormat.ts             PDF / XLSX / CSV / HTML or XML tables by bytes and extension
 │   │   ├── accountType.ts              savings / current from the statement header
-│   │   ├── values.ts                   date and amount parsing (₦, commas, DR/CR, brackets)
+│   │   ├── values.ts                   date, amount and DR/CR marker parsing (₦, commas, signs, brackets, weekdays)
 │   │   ├── pdf/
 │   │   │   ├── textItem.ts             PdfTextItem type
 │   │   │   ├── readPdfTextItems.ts     pdf.js (its own worker) → positioned text items
 │   │   │   └── rowsFromTextItems.ts    rebuilds table rows: header columns, right-aligned amounts, wrapped narrations
 │   │   ├── sheet/
 │   │   │   ├── parseCsv.ts             CSV → RawTable (Papa Parse)
-│   │   │   └── parseXlsx.ts            XLSX → RawTable (read-excel-file)
+│   │   │   ├── parseXlsx.ts            XLSX → RawTable (read-excel-file)
+│   │   │   └── parseMarkupTable.ts     HTML tables and Excel 2003 XML saved as .xls → RawTable
 │   │   ├── columns/
-│   │   │   ├── headerWords.ts          header keywords per column role
-│   │   │   └── guessColumns.ts         header row + column mapping, falls back to content
+│   │   │   ├── headerWords.ts          header keywords per column role, combined "Debit/Credit" columns
+│   │   │   └── guessColumns.ts         header row + column mapping, DR/CR marker column, falls back to content
 │   │   └── normalize.ts                RawTable + ColumnMapping → Transaction[]
 │   ├── features/
 │   │   ├── upload/
-│   │   │   └── UploadScreen.tsx        drop zone, "try a sample statement", privacy note
+│   │   │   └── UploadScreen.tsx        drop zone, "try a sample statement", password form for locked PDFs
 │   │   ├── mapping/
 │   │   │   └── MappingScreen.tsx       one picker per field, live preview of the parsed rows, account type
 │   │   ├── audit/
-│   │   │   ├── AuditScreen.tsx         result: owed amount, chart, findings
+│   │   │   ├── AuditScreen.tsx         result: owed amount, refunds already made, chart, findings
 │   │   │   ├── StatementScan.tsx       the statement ticking past, overcharges get stamped
 │   │   │   ├── OwedCounter.tsx         animated "your bank may owe you ₦X"
 │   │   │   ├── ChargesByMonth.tsx      stacked monthly bars, May 2026 guide marker, tooltip, table view
@@ -143,8 +147,8 @@ owo-back/
 │       ├── Stamp.tsx                   rubber-stamp label with ink texture
 │       └── Logo.tsx
 └── tests/
-    ├── domain/                         rules, audit, money, classify, linkFees, claim
-    └── parsing/                        values, and the full PDF/CSV pipeline on the demo statement
+    ├── domain/                         rules, audit, money, classify, linkFees, reversals, claim
+    └── parsing/                        values, columns, HTML/XML tables, and the full PDF/CSV pipeline on the demo statement
 ```
 
 ## Contracts
@@ -169,7 +173,11 @@ type FeeKind =
 type MovementKind = 'transfer_out' | 'transfer_in' | 'pos' | 'atm' | 'other_debit' | 'other_credit';
 
 type ClassifiedTransaction =
-  | (Transaction & { kind: 'fee'; feeKind: FeeKind; parentId: string | null; linkConfidence: 'reference' | 'adjacent' | null })
+  | (Transaction & {
+      kind: 'fee'; feeKind: FeeKind;
+      parentId: string | null; linkConfidence: 'reference' | 'adjacent' | null;
+      reversedBy: string | null;          // the refund row that cancelled this fee; such fees are not audited
+    })
   | (Transaction & { kind: MovementKind });
 
 type AccountType = 'savings' | 'current' | 'unknown';
@@ -183,7 +191,7 @@ interface SourceRef {
 interface AuditContext {
   transactions: ClassifiedTransaction[];
   byId: Map<string, ClassifiedTransaction>;
-  fees: FeeTransaction[];
+  fees: FeeTransaction[];                 // fees still in force (not reversed)
   vatByParent: Map<string, FeeTransaction[]>;  // VAT rows keyed by the fee they belong to
   accountType: AccountType;
 }
@@ -217,16 +225,23 @@ interface AuditReport {
   owedKobo: Kobo;                         // each primaryId counted once, at its highest amount
   reviewKobo: Kobo;
   byFeeKind: Record<FeeKind, Kobo>;
+  reversedFeeCount: number;               // fees the bank already refunded, left out of the claim
+  reversedKobo: Kobo;
+  unmatchedRefundKobo: Kobo;              // fee refunds that match no single fee: shown as a note
   findings: Finding[];
 }
 
 interface ColumnMapping {
   date: number; narration: number;
   debit: number | null; credit: number | null;
-  amount: number | null;                  // signed single-column statements
+  amount: number | null;                  // single amount column, signed or with a marker
+  direction: number | null;               // optional DR/CR marker column for `amount`
   balance: number | null;
   dateOrder: 'dmy' | 'mdy' | 'ymd';       // numeric dates only; month names are always understood
 }
+
+type ReadProblem = 'locked' | 'wrong_password' | 'failed';
+interface ReadError { problem: ReadProblem; message: string }
 ```
 
 ## Conventions
@@ -247,7 +262,7 @@ interface ColumnMapping {
 | Build | Vite, TypeScript (strict) |
 | UI | React, Tailwind CSS, Motion |
 | PDF parsing | pdfjs-dist (parses in its own worker) |
-| CSV / XLSX | Papa Parse, read-excel-file |
+| CSV / XLSX / HTML .xls | Papa Parse, read-excel-file, a small markup table reader |
 | PDF output | jsPDF |
 | Share image | html-to-image |
 | Tests | Vitest |

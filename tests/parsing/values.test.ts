@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { guessDateOrder, parseAmount, parseDate } from '../../src/parsing/values.ts';
+import { guessDateOrder, parseAmount, parseDate, parseDirection } from '../../src/parsing/values.ts';
 
 describe('parseDate', () => {
   it('reads the date formats Nigerian banks use', () => {
@@ -41,5 +41,23 @@ describe('parseAmount', () => {
     expect(parseAmount('')).toEqual({ kobo: 0, sign: 0 });
     expect(parseAmount('-')).toEqual({ kobo: 0, sign: 0 });
     expect(parseAmount('Balance')).toBeNull();
+  });
+});
+
+describe('more real-world values', () => {
+  it('reads dates with a weekday or an ordinal day', () => {
+    expect(parseDate('Tue, 02 Jun 2026 10:21:05')).toBe('2026-06-02');
+    expect(parseDate('Tuesday 2 June 2026')).toBe('2026-06-02');
+    expect(parseDate('2nd Jun 2026')).toBe('2026-06-02');
+    expect(parseDate('June 2nd, 2026')).toBe('2026-06-02');
+  });
+
+  it('reads a typographic minus and a naira sign', () => {
+    expect(parseAmount('−₦2,000.00')).toEqual({ kobo: 200_000, sign: -1 });
+    expect(parseAmount('+₦5,000.00')).toEqual({ kobo: 500_000, sign: 1 });
+  });
+
+  it('reads debit and credit markers', () => {
+    expect(['DR', 'D', 'Debit', 'cr', 'C', 'Credit', '', 'POS'].map(parseDirection)).toEqual([-1, -1, -1, 1, 1, 1, 0, 0]);
   });
 });

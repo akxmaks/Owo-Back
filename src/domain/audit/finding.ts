@@ -27,6 +27,9 @@ export interface AuditReport {
   owedKobo: Kobo;
   reviewKobo: Kobo;
   byFeeKind: Record<FeeKind, Kobo>;
+  reversedFeeCount: number;
+  reversedKobo: Kobo;
+  unmatchedRefundKobo: Kobo;
   findings: Finding[];
 }
 

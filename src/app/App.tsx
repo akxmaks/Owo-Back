@@ -30,7 +30,15 @@ export function App() {
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 pb-16 pt-8 sm:px-8 sm:pt-12">
         <main className="flex-1">
           {flow.step === 'upload' && (
-            <UploadScreen busy={flow.busy} error={flow.error} onFile={flow.openFile} onSample={flow.openSample} />
+            <UploadScreen
+              busy={flow.busy}
+              error={flow.error}
+              locked={flow.locked ? { fileName: flow.locked.file.name, wrongPassword: flow.locked.wrongPassword } : null}
+              onFile={flow.openFile}
+              onSample={flow.openSample}
+              onUnlock={flow.unlock}
+              onCancelUnlock={flow.cancelUnlock}
+            />
           )}
           {flow.step === 'mapping' && flow.statement && (
             <MappingScreen statement={flow.statement} error={flow.error} onConfirm={flow.runCheck} onBack={flow.restart} />

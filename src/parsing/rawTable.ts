@@ -1,4 +1,4 @@
-export type StatementFormat = 'pdf' | 'xlsx' | 'csv';
+export type StatementFormat = 'pdf' | 'xlsx' | 'csv' | 'markup';
 
 export interface RawTable {
   format: StatementFormat;

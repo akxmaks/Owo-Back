@@ -8,7 +8,7 @@ import { normalize } from '../../parsing/normalize.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Paper } from '../../ui/Paper.tsx';
 
-type Field = 'date' | 'narration' | 'debit' | 'credit' | 'amount' | 'balance';
+type Field = 'date' | 'narration' | 'debit' | 'credit' | 'amount' | 'direction' | 'balance';
 type AmountMode = 'split' | 'single';
 type Picks = Record<Field, number | null>;
 
@@ -18,6 +18,7 @@ const FIELD_LABELS: Record<Field, { label: string; hint: string; optional?: bool
   debit: { label: 'Money out', hint: 'Debits and withdrawals' },
   credit: { label: 'Money in', hint: 'Credits and deposits' },
   amount: { label: 'Amount', hint: 'One column, minus for money out' },
+  direction: { label: 'In or out', hint: 'Optional: a DR/CR column', optional: true },
   balance: { label: 'Balance', hint: 'Optional', optional: true },
 };
 
@@ -34,6 +35,7 @@ function picksFrom(mapping: ColumnMapping | null): Picks {
     debit: mapping?.debit ?? null,
     credit: mapping?.credit ?? null,
     amount: mapping?.amount ?? null,
+    direction: mapping?.direction ?? null,
     balance: mapping?.balance ?? null,
   };
 }
@@ -43,9 +45,10 @@ function mappingFrom(picks: Picks, mode: AmountMode, base: ColumnMapping | null)
   const debit = mode === 'split' ? picks.debit : null;
   const credit = mode === 'split' ? picks.credit : null;
   const amount = mode === 'single' ? picks.amount : null;
+  const direction = mode === 'single' ? picks.direction : null;
   if (date === null || narration === null) return null;
   if (mode === 'split' ? debit === null && credit === null : amount === null) return null;
-  return { date, narration, debit, credit, amount, balance: picks.balance, dateOrder: base?.dateOrder ?? 'dmy' };
+  return { date, narration, debit, credit, amount, direction, balance: picks.balance, dateOrder: base?.dateOrder ?? 'dmy' };
 }
 
 function shortDate(iso: string) {
@@ -79,7 +82,7 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
   const [accountType, setAccountType] = useState<AccountType>(statement.accountType);
   const mapping = useMemo(() => mappingFrom(picks, mode, guess.mapping), [picks, mode, guess]);
   const preview = useMemo(() => (mapping ? normalize(table, guess.headerRow, mapping).transactions : []), [mapping, table, guess]);
-  const fields: Field[] = ['date', 'narration', ...(mode === 'split' ? (['debit', 'credit'] as const) : (['amount'] as const)), 'balance'];
+  const fields: Field[] = ['date', 'narration', ...(mode === 'split' ? (['debit', 'credit'] as const) : (['amount', 'direction'] as const)), 'balance'];
   const ready = mapping !== null && preview.length > 0;
 
   return (

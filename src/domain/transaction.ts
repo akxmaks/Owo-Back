@@ -32,6 +32,7 @@ export interface FeeTransaction extends Transaction {
   feeKind: FeeKind;
   parentId: string | null;
   linkConfidence: LinkConfidence | null;
+  reversedBy: string | null;
 }
 
 export interface MovementTransaction extends Transaction {
@@ -57,6 +58,10 @@ export const FEE_KINDS: readonly FeeKind[] = [
 
 export function isFee(transaction: ClassifiedTransaction): transaction is FeeTransaction {
   return transaction.kind === 'fee';
+}
+
+export function isActiveFee(transaction: ClassifiedTransaction): transaction is FeeTransaction {
+  return isFee(transaction) && transaction.reversedBy === null;
 }
 
 export function isMovement(transaction: ClassifiedTransaction): transaction is MovementTransaction {

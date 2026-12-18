@@ -48,3 +48,16 @@ describe('classifyTransaction', () => {
     ).toEqual(['transfer_in', 'pos', 'atm', 'transfer_out']);
   });
 });
+
+describe('fees shown together with their VAT', () => {
+  it('treats "charge + VAT" lines as the fee itself, not as VAT', () => {
+    expect(
+      kindsOf([
+        ['2026-06-01', 'NIP CHARGE + VAT', 10.75],
+        ['2026-06-01', 'TRANSFER FEE INCL. VAT', 26.88],
+        ['2026-06-01', 'COMM ON NIP TRANSFER INCLUSIVE OF VAT', 53.75],
+        ['2026-06-01', 'VAT ON NIP CHARGE', 0.75],
+      ]),
+    ).toEqual(['transfer_fee', 'transfer_fee', 'transfer_fee', 'vat']);
+  });
+});

@@ -34,7 +34,7 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
         <p className="text-ink-soft">{owesMoney ? 'Your bank may owe you' : 'Charges checked'}</p>
         <div className="mt-1 flex flex-wrap items-end gap-x-6 gap-y-3">
           {owesMoney ? (
-            <OwedCounter amount={report.owedKobo} durationSeconds={SCAN_MS / 1000} className="text-[clamp(2.8rem,11vw,5rem)] font-extrabold leading-none tracking-[-0.04em] text-stamp" />
+            <OwedCounter amount={report.owedKobo} durationSeconds={SCAN_MS / 1000} settled={!scanning} className="text-[clamp(2.8rem,11vw,5rem)] font-extrabold leading-none tracking-[-0.04em] text-stamp" />
           ) : (
             <span className="text-[clamp(2.4rem,9vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-flag">Nothing owed</span>
           )}
@@ -52,6 +52,18 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
           {report.reviewKobo > 0 && (
             <p className="text-ink-soft">
               Plus <span className="font-semibold text-query">{formatNaira(report.reviewKobo)}</span> in SMS charges worth asking about.
+            </p>
+          )}
+          {report.reversedFeeCount > 0 && (
+            <p className="text-ink-soft">
+              {report.reversedFeeCount === 1 ? '1 charge' : `${report.reversedFeeCount} charges`} your bank already reversed
+              ({formatNaira(report.reversedKobo)}) are not counted.
+            </p>
+          )}
+          {report.unmatchedRefundKobo > 0 && (
+            <p className="text-ink-soft">
+              Your bank also refunded {formatNaira(report.unmatchedRefundKobo)} in charges. If that refund covers charges listed
+              here, take it off your claim.
             </p>
           )}
         </div>

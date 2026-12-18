@@ -5,15 +5,17 @@ import { formatNaira, type Kobo } from '../../domain/money.ts';
 interface OwedCounterProps {
   amount: Kobo;
   durationSeconds: number;
+  settled: boolean;
   className?: string;
 }
 
-export function OwedCounter({ amount, durationSeconds, className = '' }: OwedCounterProps) {
+export function OwedCounter({ amount, durationSeconds, settled, className = '' }: OwedCounterProps) {
   const reduceMotion = useReducedMotion();
-  const [shown, setShown] = useState(reduceMotion ? amount : 0);
+  const still = reduceMotion || settled;
+  const [shown, setShown] = useState(still ? amount : 0);
 
   useEffect(() => {
-    if (reduceMotion) {
+    if (still) {
       setShown(amount);
       return;
     }
@@ -23,11 +25,12 @@ export function OwedCounter({ amount, durationSeconds, className = '' }: OwedCou
       onUpdate: (value) => setShown(Math.round(value)),
     });
     return () => controls.stop();
-  }, [amount, durationSeconds, reduceMotion]);
+  }, [amount, durationSeconds, still]);
 
   return (
-    <span className={`tabular ${className}`} aria-live="polite">
-      {formatNaira(shown)}
+    <span className={`tabular ${className}`}>
+      <span aria-hidden>{formatNaira(shown)}</span>
+      {settled && <span className="sr-only">{formatNaira(amount)}</span>}
     </span>
   );
 }

@@ -1,7 +1,7 @@
 import { countsTowardOwed, type AuditReport, type Finding, type Severity } from '../../domain/audit/finding.ts';
 import { monthKey } from '../../domain/dates.ts';
 import type { Kobo } from '../../domain/money.ts';
-import { isFee, type ClassifiedTransaction } from '../../domain/transaction.ts';
+import { isActiveFee, isFee, type ClassifiedTransaction } from '../../domain/transaction.ts';
 
 export interface FindingGroup {
   key: string;
@@ -47,7 +47,7 @@ export interface MonthBar {
 
 export function monthlyBars(report: AuditReport, transactions: readonly ClassifiedTransaction[]): MonthBar[] {
   const fees = new Map<string, Kobo>();
-  for (const row of transactions.filter(isFee)) fees.set(monthKey(row.date), (fees.get(monthKey(row.date)) ?? 0) + row.debit);
+  for (const row of transactions.filter(isActiveFee)) fees.set(monthKey(row.date), (fees.get(monthKey(row.date)) ?? 0) + row.debit);
 
   const owedByPrimary = new Map<string, { month: string; amount: Kobo }>();
   for (const item of report.findings.filter(countsTowardOwed)) {
@@ -61,7 +61,7 @@ export function monthlyBars(report: AuditReport, transactions: readonly Classifi
 }
 
 export function chargeCount(transactions: readonly ClassifiedTransaction[]): number {
-  return transactions.filter((row) => isFee(row) && row.feeKind !== 'vat').length;
+  return transactions.filter((row) => isActiveFee(row) && row.feeKind !== 'vat').length;
 }
 
 export function flaggedChargeCount(marks: ReadonlyMap<string, RowMark>): number {

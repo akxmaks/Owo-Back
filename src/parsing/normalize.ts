@@ -1,7 +1,7 @@
 import type { Transaction } from '../domain/transaction.ts';
 import type { ColumnMapping } from './columns/guessColumns.ts';
 import type { RawTable } from './rawTable.ts';
-import { parseAmount, parseDate } from './values.ts';
+import { parseAmount, parseDate, parseDirection } from './values.ts';
 
 export interface NormalizeResult {
   transactions: Transaction[];
@@ -16,7 +16,9 @@ function moneyFor(row: readonly string[], mapping: ColumnMapping): { debit: numb
   if (mapping.amount !== null) {
     const amount = parseAmount(cellAt(row, mapping.amount));
     if (!amount) return null;
-    return amount.sign < 0 ? { debit: amount.kobo, credit: 0 } : { debit: 0, credit: amount.kobo };
+    const marked = parseDirection(cellAt(row, mapping.direction));
+    const sign = marked !== 0 ? marked : amount.sign;
+    return sign < 0 ? { debit: amount.kobo, credit: 0 } : { debit: 0, credit: amount.kobo };
   }
   const debit = parseAmount(cellAt(row, mapping.debit));
   const credit = parseAmount(cellAt(row, mapping.credit));
