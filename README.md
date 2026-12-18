@@ -17,7 +17,7 @@ Built for **Zura Hack: Beta Edition**, Fintech and payments track.
 
 ## What Owo Back does
 
-1. **Reads the statement.** PDF, Excel or CSV. It finds the columns itself, joins wrapped descriptions and ignores repeated page headers. You confirm the columns and your account type.
+1. **Reads the statement.** PDF (password-protected ones too), Excel, CSV, and the HTML or XML ".xls" files some bank portals export. It finds the columns itself: separate money out and money in columns, one signed "Debit/Credit" column as in fintech apps, or an amount with a DR/CR marker. It joins wrapped descriptions and ignores repeated page headers. You confirm the columns and your account type.
 2. **Checks every charge on its own date.**
 
    | Check | Rule |
@@ -30,7 +30,7 @@ Built for **Zura Hack: Beta Edition**, Fintech and payments track.
    | The same fee twice on one transaction | Duplicate debit |
    | SMS alert charges | Listed for review: banks may charge cost only (Guide §10.10.1 / §10.14.1) |
 
-   VAT charged on an overcharged fee is added to the refund. Each kobo is counted once, even when two rules flag the same charge.
+   VAT charged on an overcharged fee is added to the refund, also when a bank shows the fee and VAT in one line ("NIP CHARGE + VAT"). Each kobo is counted once, even when two rules flag the same charge. Charges the bank already reversed are left out, and other refunds of charges are shown so you can deduct them.
 3. **Shows the result.** The statement runs past and every overcharge gets stamped. You see the total, charges by month and each case with the exact rule and a link to the CBN document.
 4. **Prepares the claim.** A complaint letter (PDF), the evidence (CSV), a 30-day reminder for your calendar, and the CBN escalation address. Banks must resolve complaints on excess charges within 30 days; after that you can write to the [CBN Consumer Protection Department](https://www.cbn.gov.ng/FinInc/FinLit/LodgeComplaint.html).
 
@@ -40,12 +40,13 @@ Owo Back never says a bank broke the law. It says "possible overcharge", "duplic
 
 ```mermaid
 flowchart LR
-    F[Statement<br/>PDF / XLSX / CSV] --> R[Read rows<br/>pdf.js, Papa Parse, read-excel-file]
+    F[Statement<br/>PDF / XLSX / CSV / HTML .xls] --> R[Read rows<br/>pdf.js, Papa Parse, read-excel-file]
     R --> M[Guess columns<br/>you confirm]
     M --> T[Transactions]
     T --> C[Classify charges<br/>transfer fee, VAT, stamp duty, SMS…]
     C --> L[Link each fee<br/>to its transfer]
-    L --> A[Check against rules<br/>in force on that date]
+    L --> V[Drop fees the bank<br/>already reversed]
+    V --> A[Check against rules<br/>in force on that date]
     A --> O[Result, letter, evidence, reminder]
 ```
 
@@ -67,6 +68,7 @@ npm run build
 ## Limits
 
 - Statements differ between banks. If the columns are not found, you can pick them yourself.
+- Scanned statements (pictures of pages) and old binary .xls files can't be read. Download the statement again as PDF, or save it as .xlsx or CSV.
 - Transfers between your own accounts can't always be told apart from transfers to others, so the account maintenance cap is an estimate on the safe side.
 - SMS charges are only flagged for review: the guide allows cost recovery without a fixed price.
 - This is not legal or financial advice.
