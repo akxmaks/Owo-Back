@@ -47,7 +47,7 @@ app ──▶ features
 | `parsing/` | Turns files into `RawTable`, then into `Transaction[]`. | `domain/` |
 | `features/` | Screens and their state. | `domain/`, `parsing/`, `ui/` |
 | `ui/` | Design system: primitives, theme, motion. | nothing outside `ui/` |
-| `app/` | Entry, step routing, providers. | `features/`, `ui/` |
+| `app/` | Entry, step routing, step bar, footer, offline. | `features/`, `ui/`, `domain/` constants |
 
 Dependencies go one way. `domain/` never imports React, the DOM or any parser.
 
@@ -82,6 +82,8 @@ owo-back/
 │   ├── app/
 │   │   ├── App.tsx                     step machine: upload → mapping → audit → claim
 │   │   ├── useAuditFlow.ts             flow state: read file, unlock PDF, guess columns, run audit
+│   │   ├── FlowSteps.tsx               step bar: statement → columns → results → claim
+│   │   ├── SiteFooter.tsx              disclaimer, source code and CBN document links
 │   │   └── offline.ts                  registers the service worker, reports when the app works offline
 │   ├── domain/
 │   │   ├── money.ts                    kobo integers, ₦ formatting, sums
@@ -137,10 +139,14 @@ owo-back/
 │   │   └── normalize.ts                RawTable + ColumnMapping → Transaction[]
 │   ├── features/
 │   │   ├── upload/
-│   │   │   ├── UploadScreen.tsx        drop zone, "try a sample statement", password form for locked PDFs
-│   │   │   └── FeeTicker.tsx           live counter: bank fees earned since the page opened
+│   │   │   ├── UploadScreen.tsx        home: hero, drop zone, how it works, rules, questions
+│   │   │   ├── UnlockForm.tsx          password form for locked PDFs
+│   │   │   ├── FeeTicker.tsx           live counter: bank fees earned since the page opened
+│   │   │   ├── HeroStatement.tsx       sample statement whose charges get stamped, with the rule for each
+│   │   │   ├── RuleBook.tsx            every check with its rule and a link to the CBN section
+│   │   │   └── UploadFaq.tsx           short questions and answers
 │   │   ├── mapping/
-│   │   │   └── MappingScreen.tsx       one picker per field, live preview of the parsed rows, account type
+│   │   │   └── MappingScreen.tsx       one picker per field (sample values, suggested column), live preview, account type
 │   │   ├── audit/
 │   │   │   ├── AuditScreen.tsx         result: owed amount, refunds already made, chart, findings
 │   │   │   ├── StatementScan.tsx       the statement ticking past, overcharges get stamped
@@ -166,6 +172,7 @@ owo-back/
 │       ├── Paper.tsx                   white card
 │       ├── Stamp.tsx                   rubber-stamp label with ink texture
 │       ├── CountUp.tsx                 number that counts up once
+│       ├── Listbox.tsx                 accessible custom select: keyboard, outside click, details and badges
 │       └── Logo.tsx
 └── tests/
     ├── domain/                         rules, audit, money, classify, linkFees, reversals, claim, recap, facts
