@@ -60,7 +60,7 @@ Everything runs in the browser. There is no server, no database and no analytics
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm test             # 40 tests: rules, audit, parsing, full PDF pipeline
+npm test             # rules, audit, parsing and the full PDF pipeline
 npm run build
 ```
 
