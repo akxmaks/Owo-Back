@@ -21,7 +21,7 @@ const CardFace = forwardRef<HTMLDivElement, { owedKobo: Kobo }>(function CardFac
               {formatNaira(owedKobo, { whole: true })}
             </span>
             <span className="mb-[1cqw] text-[3cqw]">
-              <Stamp label="Overcharged" size="fluid" rotate={-9} animate={false} />
+              <Stamp label="Overcharged" size="fluid" rotate={-9} animate={false} inkTexture={false} />
             </span>
           </div>
           <p className="mt-[1.6cqw] text-[2cqw] text-ink">Charges checked against the CBN Guide to Charges.</p>

@@ -2,9 +2,12 @@ import { useMemo, useState } from 'react';
 import type { AuditState } from '../../app/useAuditFlow.ts';
 import { formatLongDate } from '../../domain/dates.ts';
 import { formatNaira } from '../../domain/money.ts';
+import { buildRecap } from '../../domain/recap/buildRecap.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Paper } from '../../ui/Paper.tsx';
 import { Stamp } from '../../ui/Stamp.tsx';
+import { RecapStory } from '../recap/RecapStory.tsx';
+import { RecapTeaser } from '../recap/RecapTeaser.tsx';
 import { ChargesByMonth } from './ChargesByMonth.tsx';
 import { FindingGroupView } from './FindingGroupView.tsx';
 import { OwedCounter } from './OwedCounter.tsx';
@@ -23,7 +26,9 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
   const marks = useMemo(() => markedRows(report, byId), [report, byId]);
   const groups = useMemo(() => groupFindings(report.findings), [report]);
   const bars = useMemo(() => monthlyBars(report, transactions), [report, transactions]);
+  const recap = useMemo(() => buildRecap(transactions, report), [transactions, report]);
   const [scanning, setScanning] = useState(true);
+  const [storyOpen, setStoryOpen] = useState(false);
   const flagged = flaggedChargeCount(marks);
   const charges = chargeCount(transactions);
   const owesMoney = report.owedKobo > 0;
@@ -81,6 +86,7 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
         <StatementScan transactions={transactions} marks={marks} durationMs={SCAN_MS} onDone={() => setScanning(false)} />
       ) : (
         <>
+          {recap.chargeCount > 0 && <RecapTeaser recap={recap} onPlay={() => setStoryOpen(true)} />}
           <Paper className="px-5 py-6 sm:px-8">
             <h2 className="text-xl font-bold tracking-[-0.01em]">Charges by month</h2>
             <p className="mt-1 text-sm text-ink-soft">Hover or tap a month to see the amounts.</p>
@@ -112,6 +118,16 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
             )}
           </Paper>
         </>
+      )}
+      {storyOpen && (
+        <RecapStory
+          recap={recap}
+          onClose={() => setStoryOpen(false)}
+          onClaim={() => {
+            setStoryOpen(false);
+            onClaim();
+          }}
+        />
       )}
     </div>
   );

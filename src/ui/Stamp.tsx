@@ -16,10 +16,11 @@ interface StampProps {
   size?: 'sm' | 'lg' | 'fluid';
   rotate?: number;
   animate?: boolean;
+  inkTexture?: boolean;
   className?: string;
 }
 
-export function Stamp({ label, tone = 'overcharge', size = 'sm', rotate = -7, animate = true, className = '' }: StampProps) {
+export function Stamp({ label, tone = 'overcharge', size = 'sm', rotate = -7, animate = true, inkTexture = true, className = '' }: StampProps) {
   const reduceMotion = useReducedMotion();
   const sizing =
     size === 'lg'
@@ -32,7 +33,7 @@ export function Stamp({ label, tone = 'overcharge', size = 'sm', rotate = -7, an
     <motion.span
       aria-label={label}
       className={`inline-block select-none rounded-[4px] border-current narrow font-extrabold uppercase leading-none tracking-[0.06em] ${sizing} ${TONE_CLASS[tone]} ${className}`}
-      style={{ rotate, WebkitMaskImage: INK_TEXTURE, maskImage: INK_TEXTURE, maskSize: '160px 160px' }}
+      style={inkTexture ? { rotate, WebkitMaskImage: INK_TEXTURE, maskImage: INK_TEXTURE, maskSize: '160px 160px' } : { rotate }}
       initial={animate && !reduceMotion ? { scale: 1.8, opacity: 0 } : false}
       animate={{ scale: 1, opacity: 0.92 }}
       transition={{ type: 'spring', stiffness: 700, damping: 26, mass: 0.6 }}
