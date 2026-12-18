@@ -19,7 +19,8 @@ export function App() {
         <Logo onClick={flow.step === 'upload' ? undefined : flow.restart} />
         {flow.step !== 'upload' && (
           <button type="button" onClick={flow.restart} className="rounded-md text-sm font-medium text-mint underline-offset-4 hover:underline">
-            Check another statement
+            <span className="sm:hidden">Start over</span>
+            <span className="hidden sm:inline">Check another statement</span>
           </button>
         )}
       </header>

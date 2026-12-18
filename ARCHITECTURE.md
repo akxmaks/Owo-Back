@@ -122,7 +122,7 @@ owo-back/
 │   │   ├── upload/
 │   │   │   └── UploadScreen.tsx        drop zone, "try a sample statement", privacy note
 │   │   ├── mapping/
-│   │   │   └── MappingScreen.tsx       preview + confirm detected columns, account type
+│   │   │   └── MappingScreen.tsx       one picker per field, live preview of the parsed rows, account type
 │   │   ├── audit/
 │   │   │   ├── AuditScreen.tsx         result: owed amount, chart, findings
 │   │   │   ├── StatementScan.tsx       the statement ticking past, overcharges get stamped

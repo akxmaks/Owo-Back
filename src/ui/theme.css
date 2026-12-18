@@ -39,6 +39,12 @@
     color: var(--color-paper);
   }
 
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 1em);
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-mint);
     outline-offset: 3px;
