@@ -49,7 +49,7 @@ export function FindingGroupView({ group, byId }: FindingGroupViewProps) {
             </a>
             , {source.section}.
           </p>
-          <ul className="mt-3 divide-y divide-rule rounded-[2px] ring-1 ring-rule">
+          <ul className="mt-3 divide-y divide-rule rounded-lg ring-1 ring-rule">
             {group.findings.slice(0, limit).map((item) => {
               const fee = item.evidence.map((id) => byId.get(id)).find((row) => row && isFee(row));
               return (

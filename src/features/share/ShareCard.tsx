@@ -13,11 +13,11 @@ const CardFace = forwardRef<HTMLDivElement, { owedKobo: Kobo }>(function CardFac
   return (
     <div ref={ref} className="@container w-full">
       <div className="relative flex aspect-[1200/630] w-full flex-col justify-between overflow-hidden bg-field p-[5cqw]">
-        <span className="wide text-[2.6cqw] font-extrabold text-paper">Owo Back</span>
-        <div className="w-[80cqw] rounded-[3px] bg-paper px-[4cqw] py-[3cqw] paper-shadow">
+        <span className="text-[2.6cqw] font-extrabold text-paper">Owo Back</span>
+        <div className="w-[80cqw] rounded-[1.4cqw] bg-paper px-[4cqw] py-[3cqw] paper-shadow">
           <p className="text-[2.4cqw] text-ink-soft">My bank may owe me</p>
           <div className="mt-[0.6cqw] flex items-end gap-x-[3cqw]">
-            <span className="wide tabular text-[8.4cqw] font-extrabold leading-none tracking-[-0.03em] text-stamp">
+            <span className="tabular text-[8.4cqw] font-extrabold leading-none tracking-[-0.04em] text-stamp">
               {formatNaira(owedKobo, { whole: true })}
             </span>
             <span className="mb-[1cqw] text-[3cqw]">
@@ -52,7 +52,7 @@ export function ShareCard({ owedKobo }: { owedKobo: Kobo }) {
 
   return (
     <div>
-      <div className="overflow-hidden rounded-[3px] ring-1 ring-rule">
+      <div className="overflow-hidden rounded-xl ring-1 ring-rule">
         <CardFace ref={face} owedKobo={owedKobo} />
       </div>
       <p className="mt-3 text-sm text-ink-soft">The image shows only the amount. No names, banks or account numbers.</p>

@@ -27,11 +27,11 @@ export function UploadScreen({ busy, error, onFile, onSample }: UploadScreenProp
   };
 
   return (
-    <div className="pt-6 sm:pt-12">
-      <h1 className="wide max-w-[12ch] text-[clamp(2.6rem,9vw,5.2rem)] font-extrabold leading-[0.92] tracking-[-0.02em] text-paper">
+    <div>
+      <h1 className="max-w-[13ch] text-[clamp(2.5rem,8.5vw,4.6rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-ink">
         Your bank may owe you money.
       </h1>
-      <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-mint">
+      <p className="mt-5 max-w-[54ch] text-lg leading-relaxed text-ink-soft">
         Upload your bank statement. Owo Back checks every charge against the CBN rules in force on that day and shows
         what you may have overpaid.
       </p>
@@ -44,12 +44,12 @@ export function UploadScreen({ busy, error, onFile, onSample }: UploadScreenProp
           }}
           onDragLeave={() => setDragging(false)}
           onDrop={drop}
-          className={`flex flex-col items-start gap-5 rounded-[2px] border-2 border-dashed px-5 py-8 transition-colors sm:px-8 sm:py-10 ${
-            dragging ? 'border-stamp bg-stamp-wash' : 'border-rule'
+          className={`flex flex-col items-start gap-5 rounded-lg border-2 border-dashed px-5 py-8 transition-colors sm:px-8 sm:py-10 ${
+            dragging ? 'border-flag bg-flag-wash' : 'border-rule'
           }`}
         >
           <div>
-            <p className="wide text-2xl font-bold leading-tight">Drop your statement here</p>
+            <p className="text-2xl font-bold leading-tight tracking-[-0.01em]">Drop your statement here</p>
             <p className="mt-1 text-ink-soft">PDF, Excel or CSV from any Nigerian bank.</p>
           </div>
           <div className="flex flex-wrap gap-3">
@@ -74,21 +74,21 @@ export function UploadScreen({ busy, error, onFile, onSample }: UploadScreenProp
           <p className="text-sm text-ink-soft">Your statement stays on this device. Nothing is uploaded.</p>
         </div>
         {error && (
-          <p role="alert" className="mx-2 mt-3 rounded-[2px] bg-stamp-wash px-4 py-3 text-sm font-medium text-stamp">
+          <p role="alert" className="mx-2 mt-3 rounded-lg bg-stamp-wash px-4 py-3 text-sm font-medium text-stamp">
             {error}
           </p>
         )}
       </Paper>
 
-      <p className="mt-10 max-w-[60ch] leading-relaxed text-mint">
-        <strong className="font-semibold text-paper">On 3 December 2026</strong> the Senate gave the CBN 60 days to
+      <p className="mt-10 max-w-[60ch] leading-relaxed text-ink-soft">
+        <strong className="font-semibold text-ink">On 3 December 2026</strong> the Senate gave the CBN 60 days to
         audit two years of bank charges and order refunds. You can check your own charges today.
       </p>
 
       <ol className="mt-10 grid gap-5 sm:grid-cols-3">
         {STEPS.map((text, index) => (
-          <li key={text} className="flex gap-3 text-mint sm:flex-col sm:gap-2">
-            <span className="wide text-3xl font-extrabold leading-none text-paper">{index + 1}</span>
+          <li key={text} className="flex gap-3 text-ink-soft sm:flex-col sm:gap-2">
+            <span className="text-3xl font-extrabold leading-none text-flag">{index + 1}</span>
             <span className="leading-snug">{text}</span>
           </li>
         ))}

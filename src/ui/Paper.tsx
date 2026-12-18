@@ -7,7 +7,7 @@ interface PaperProps extends HTMLAttributes<HTMLElement> {
 
 export function Paper({ as: Tag = 'section', className = '', children, ...props }: PaperProps) {
   return (
-    <Tag className={`on-paper rounded-[3px] bg-paper text-ink paper-shadow ${className}`} {...props}>
+    <Tag className={`rounded-xl border border-rule bg-paper text-ink paper-shadow ${className}`} {...props}>
       {children}
     </Tag>
   );

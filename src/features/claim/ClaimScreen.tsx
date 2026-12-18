@@ -28,9 +28,9 @@ function Field({ label, value, onChange, placeholder, inputMode }: { label: stri
 function StepSheet({ number, title, children }: { number: number; title: string; children: ReactNode }) {
   return (
     <Paper className="px-5 py-6 sm:px-8">
-      <div className="flex items-baseline gap-4">
-        <span className="wide text-3xl font-extrabold leading-none text-stamp">{number}</span>
-        <h2 className="wide text-xl font-bold leading-tight">{title}</h2>
+      <div className="flex items-center gap-3">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-flag text-sm font-bold text-paper">{number}</span>
+        <h2 className="text-xl font-bold leading-tight tracking-[-0.01em]">{title}</h2>
       </div>
       <div className="mt-4">{children}</div>
     </Paper>
@@ -60,10 +60,10 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
   };
 
   return (
-    <div className="space-y-6 pt-2">
+    <div className="space-y-6">
       <div>
-        <h1 className="wide text-[clamp(2rem,7vw,3.6rem)] font-extrabold leading-[0.95] tracking-[-0.01em] text-paper">Claim it back</h1>
-        <p className="mt-4 max-w-[56ch] leading-relaxed text-mint">
+        <h1 className="text-[clamp(2rem,7vw,3rem)] font-extrabold leading-none tracking-[-0.03em] text-ink">Claim it back</h1>
+        <p className="mt-4 max-w-[56ch] leading-relaxed text-ink-soft">
           Your letter asks for {formatNaira(audit.report.owedKobo)} and cites the exact rule for every charge. Add your
           details, then follow the three steps.
         </p>
@@ -75,7 +75,7 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
           <Field label="Bank name" value={bankName} onChange={setBankName} placeholder="Your bank" />
           <Field label="Account number" value={accountNumber} onChange={setAccountNumber} placeholder="0123456789" inputMode="numeric" />
         </div>
-        <pre className="mt-5 max-h-80 overflow-auto whitespace-pre-wrap rounded-[2px] bg-paper-shade px-4 py-3 font-sans text-sm leading-relaxed text-ink ring-1 ring-rule">
+        <pre className="mt-5 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-paper-shade px-4 py-3 font-sans text-sm leading-relaxed text-ink ring-1 ring-rule">
           {letter}
         </pre>
         <div className="mt-5 flex flex-wrap gap-3">
@@ -128,7 +128,7 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
 
       {audit.report.owedKobo > 0 && (
         <Paper className="px-5 py-6 sm:px-8">
-          <h2 className="wide text-xl font-bold">Tell your people</h2>
+          <h2 className="text-xl font-bold tracking-[-0.01em]">Tell your people</h2>
           <p className="mt-1 text-ink-soft">Most people never check. Share the number, not your statement.</p>
           <div className="mt-5">
             <ShareCard owedKobo={audit.report.owedKobo} />
@@ -136,7 +136,7 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
         </Paper>
       )}
 
-      <Button tone="onField" onClick={onBack}>
+      <Button tone="outline" onClick={onBack}>
         Back to results
       </Button>
     </div>

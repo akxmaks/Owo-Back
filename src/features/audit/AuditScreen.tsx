@@ -29,14 +29,14 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
   const owesMoney = report.owedKobo > 0;
 
   return (
-    <div className="space-y-8 pt-2">
+    <div className="space-y-6">
       <Paper className="relative overflow-hidden px-6 pb-7 pt-6 sm:px-8">
         <p className="text-ink-soft">{owesMoney ? 'Your bank may owe you' : 'Charges checked'}</p>
         <div className="mt-1 flex flex-wrap items-end gap-x-6 gap-y-3">
           {owesMoney ? (
-            <OwedCounter amount={report.owedKobo} durationSeconds={SCAN_MS / 1000} className="wide text-[clamp(2.8rem,11vw,5.4rem)] font-extrabold leading-none tracking-[-0.03em] text-stamp" />
+            <OwedCounter amount={report.owedKobo} durationSeconds={SCAN_MS / 1000} className="text-[clamp(2.8rem,11vw,5rem)] font-extrabold leading-none tracking-[-0.04em] text-stamp" />
           ) : (
-            <span className="wide text-[clamp(2.4rem,9vw,4.4rem)] font-extrabold leading-none text-flag">Nothing owed</span>
+            <span className="text-[clamp(2.4rem,9vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-flag">Nothing owed</span>
           )}
           {!scanning && owesMoney && <Stamp label="Overcharged" size="lg" rotate={-9} className="mb-2" />}
         </div>
@@ -70,7 +70,7 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
       ) : (
         <>
           <Paper className="px-5 py-6 sm:px-8">
-            <h2 className="wide text-xl font-bold">Charges by month</h2>
+            <h2 className="text-xl font-bold tracking-[-0.01em]">Charges by month</h2>
             <p className="mt-1 text-sm text-ink-soft">Hover or tap a month to see the amounts.</p>
             <div className="mt-5">
               <ChargesByMonth bars={bars} />
@@ -79,7 +79,7 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
 
           <Paper id="findings" className="overflow-hidden">
             <div className="border-b border-rule px-5 pb-4 pt-6 sm:px-6">
-              <h2 className="wide text-xl font-bold">What we found</h2>
+              <h2 className="text-xl font-bold tracking-[-0.01em]">What we found</h2>
               <p className="mt-1 text-sm text-ink-soft">
                 Open a line to see each charge, the rule it breaks and the link to the CBN document.
               </p>

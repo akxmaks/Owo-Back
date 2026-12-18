@@ -1,11 +1,11 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-type Tone = 'primary' | 'quiet' | 'onField';
+type Tone = 'primary' | 'quiet' | 'outline';
 
 const TONES: Record<Tone, string> = {
-  primary: 'bg-stamp text-paper hover:bg-[#a50d26] disabled:bg-ink-soft',
+  primary: 'bg-flag text-paper hover:bg-flag-deep disabled:bg-ink-soft/60',
   quiet: 'bg-paper text-ink ring-1 ring-rule hover:ring-ink-soft',
-  onField: 'bg-transparent text-paper ring-1 ring-mint/50 hover:ring-mint',
+  outline: 'bg-transparent text-ink ring-1 ring-ink-soft/40 hover:ring-ink',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

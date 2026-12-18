@@ -83,10 +83,10 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
   const ready = mapping !== null && preview.length > 0;
 
   return (
-    <div className="pt-4">
-      <h1 className="wide text-[clamp(2rem,7vw,3.2rem)] font-extrabold leading-[0.95] tracking-[-0.01em] text-paper">Check the columns</h1>
-      <p className="mt-4 max-w-[56ch] break-words leading-relaxed text-mint">
-        We read <span className="font-semibold text-paper">{statement.fileName}</span>. If a column below is wrong, pick the right one.
+    <div>
+      <h1 className="text-[clamp(2rem,7vw,3rem)] font-extrabold leading-none tracking-[-0.03em] text-ink">Check the columns</h1>
+      <p className="mt-4 max-w-[56ch] break-words leading-relaxed text-ink-soft">
+        We read <span className="font-semibold text-ink">{statement.fileName}</span>. If a column below is wrong, pick the right one.
       </p>
 
       <Paper className="mt-8">
@@ -103,7 +103,7 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
               aria-pressed={mode === value}
               onClick={() => setMode(value)}
               className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                mode === value ? 'bg-ink text-paper' : 'text-ink-soft ring-1 ring-rule hover:text-ink'
+                mode === value ? 'bg-flag text-paper' : 'text-ink-soft ring-1 ring-rule hover:text-ink'
               }`}
             >
               {label}
@@ -175,14 +175,14 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
       </Paper>
 
       <fieldset className="mt-8">
-        <legend className="font-semibold text-paper">Account type</legend>
-        <p className="mt-1 text-sm text-mint">Some CBN rules are different for savings and current accounts.</p>
+        <legend className="font-semibold text-ink">Account type</legend>
+        <p className="mt-1 text-sm text-ink-soft">Some CBN rules are different for savings and current accounts.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {ACCOUNT_TYPES.map(({ value, label }) => (
             <label
               key={value}
-              className={`cursor-pointer rounded-full px-5 py-2.5 font-medium ring-1 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-mint ${
-                accountType === value ? 'bg-paper text-ink ring-paper' : 'text-mint ring-mint/50 hover:ring-mint'
+              className={`cursor-pointer rounded-full px-5 py-2.5 font-medium ring-1 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-flag ${
+                accountType === value ? 'bg-flag text-paper ring-flag' : 'bg-paper text-ink ring-rule hover:ring-ink-soft'
               }`}
             >
               <input type="radio" name="accountType" value={value} checked={accountType === value} onChange={() => setAccountType(value)} className="sr-only" />
@@ -193,7 +193,7 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
       </fieldset>
 
       {error && (
-        <p role="alert" className="mt-6 rounded-[2px] bg-stamp-wash px-4 py-3 text-sm font-medium text-stamp">
+        <p role="alert" className="mt-6 rounded-lg bg-stamp-wash px-4 py-3 text-sm font-medium text-stamp">
           {error}
         </p>
       )}
@@ -202,7 +202,7 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
         <Button disabled={!ready} onClick={() => mapping && onConfirm(mapping, accountType)}>
           Check my charges
         </Button>
-        <Button tone="onField" onClick={onBack}>
+        <Button tone="outline" onClick={onBack}>
           Choose another file
         </Button>
       </div>

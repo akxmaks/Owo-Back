@@ -137,9 +137,9 @@ owo-back/
 │   │   └── share/
 │   │       └── ShareCard.tsx           PNG for X, amount only
 │   └── ui/
-│       ├── theme.css                   tokens: colours, Archivo widths, paper shadow
+│       ├── theme.css                   tokens: light page, green header and actions, red only for overcharges
 │       ├── Button.tsx
-│       ├── Paper.tsx                   white sheet on the green desk
+│       ├── Paper.tsx                   white card
 │       ├── Stamp.tsx                   rubber-stamp label with ink texture
 │       └── Logo.tsx
 └── tests/
@@ -251,5 +251,5 @@ interface ColumnMapping {
 | PDF output | jsPDF |
 | Share image | html-to-image |
 | Tests | Vitest |
-| Fonts | Archivo (variable width) — self-hosted via Fontsource |
+| Fonts | Archivo — self-hosted via Fontsource |
 | Hosting | GitHub Pages via GitHub Actions |
