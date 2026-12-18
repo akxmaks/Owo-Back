@@ -48,7 +48,9 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
         <div className="mt-5 space-y-1 text-[0.95rem] leading-relaxed">
           <p>
             {owesMoney
-              ? `${flagged} of ${charges} charges break a CBN or tax rule that applied on their date.`
+              ? charges === 1
+                ? 'The only charge breaks a CBN or tax rule that applied on its date.'
+                : `${flagged} of ${charges} charges break a CBN or tax rule that applied on their date.`
               : `All ${charges} charges we could match are within the CBN limits.`}
           </p>
           <p className="text-ink-soft">

@@ -25,7 +25,11 @@ flowchart LR
     R --> UI1[Audit screen<br/>timeline + owed counter]
     R --> UI2[Claim screen<br/>letter PDF · evidence CSV · reminder .ics]
     R --> UI3[Share card PNG<br/>no personal data]
+    R --> RC[buildRecap<br/>year in charges]
+    RC --> UI4[Story slides<br/>9:16 image for WhatsApp status]
 ```
+
+The build ends with `scripts/writeServiceWorker.ts`, which lists every built file into `dist/sw.js`. After the first visit the whole app, the PDF reader and the sample statement are cached, so it works with no connection.
 
 ## Layers and dependency rules
 
@@ -61,22 +65,29 @@ owo-back/
 ├── vite.config.ts                      Vite + React + worker config
 ├── public/
 │   ├── favicon.svg                     app icon
+│   ├── icon-192.png, icon-512.png      install icons
+│   ├── icon-maskable-512.png           Android adaptive icon
+│   ├── apple-touch-icon.png            iOS home screen icon
+│   ├── manifest.webmanifest            install as an app
 │   ├── og.png                          social preview
 │   └── samples/
 │       ├── demo-statement.pdf          synthetic statement ("Demo Bank"), clearly labelled
 │       └── demo-statement.csv          the same statement as CSV
 ├── scripts/
 │   ├── demoStatementData.ts            deterministic synthetic statement for "Demo Bank"
-│   └── makeDemoStatement.ts            writes it as PDF and CSV into public/samples
+│   ├── makeDemoStatement.ts            writes it as PDF and CSV into public/samples
+│   └── writeServiceWorker.ts           after build: dist/sw.js that precaches every built file
 ├── src/
 │   ├── main.tsx                        React entry
 │   ├── app/
 │   │   ├── App.tsx                     step machine: upload → mapping → audit → claim
-│   │   └── useAuditFlow.ts             flow state: read file, guess columns, run audit
+│   │   ├── useAuditFlow.ts             flow state: read file, unlock PDF, guess columns, run audit
+│   │   └── offline.ts                  registers the service worker, reports when the app works offline
 │   ├── domain/
 │   │   ├── money.ts                    kobo integers, ₦ formatting, sums
 │   │   ├── dates.ts                    ISO date helpers, period ranges
 │   │   ├── result.ts                   Result<T, E> type for errors without throws
+│   │   ├── facts.ts                    public figures with sources: 2026 bank fee pace for the live counter
 │   │   ├── transaction.ts              Transaction, Direction types
 │   │   ├── classify/
 │   │   │   ├── feePatterns.ts          narration patterns per fee kind
@@ -100,6 +111,8 @@ owo-back/
 │   │   ├── audit/
 │   │   │   ├── finding.ts              Finding, Severity, AuditReport types
 │   │   │   └── runAudit.ts             ClassifiedTransaction[] → AuditReport
+│   │   ├── recap/
+│   │   │   └── buildRecap.ts           year in charges: count, total, worst month, biggest drain
 │   │   └── claim/
 │   │       ├── complaintLetter.ts      letter text with findings and rule citations
 │   │       ├── evidenceCsv.ts          flagged rows with rule references
@@ -124,7 +137,8 @@ owo-back/
 │   │   └── normalize.ts                RawTable + ColumnMapping → Transaction[]
 │   ├── features/
 │   │   ├── upload/
-│   │   │   └── UploadScreen.tsx        drop zone, "try a sample statement", password form for locked PDFs
+│   │   │   ├── UploadScreen.tsx        drop zone, "try a sample statement", password form for locked PDFs
+│   │   │   └── FeeTicker.tsx           live counter: bank fees earned since the page opened
 │   │   ├── mapping/
 │   │   │   └── MappingScreen.tsx       one picker per field, live preview of the parsed rows, account type
 │   │   ├── audit/
@@ -138,6 +152,12 @@ owo-back/
 │   │   │   ├── ClaimScreen.tsx         three steps: bank → 30 days → CBN
 │   │   │   ├── letterPdf.ts            complaint letter as PDF (jsPDF, loaded on demand)
 │   │   │   └── downloads.ts            file downloads and mailto links
+│   │   ├── recap/
+│   │   │   ├── recapSlides.ts          slide content from a Recap
+│   │   │   ├── RecapSlideView.tsx      one full-screen slide
+│   │   │   ├── RecapStory.tsx          stories player: progress, tap and keys, auto-advance
+│   │   │   ├── RecapShareImage.tsx     9:16 image, shared or saved
+│   │   │   └── RecapTeaser.tsx         entry card on the results screen
 │   │   └── share/
 │   │       └── ShareCard.tsx           PNG for X, amount only
 │   └── ui/
@@ -145,9 +165,10 @@ owo-back/
 │       ├── Button.tsx
 │       ├── Paper.tsx                   white card
 │       ├── Stamp.tsx                   rubber-stamp label with ink texture
+│       ├── CountUp.tsx                 number that counts up once
 │       └── Logo.tsx
 └── tests/
-    ├── domain/                         rules, audit, money, classify, linkFees, reversals, claim
+    ├── domain/                         rules, audit, money, classify, linkFees, reversals, claim, recap, facts
     └── parsing/                        values, columns, HTML/XML tables, and the full PDF/CSV pipeline on the demo statement
 ```
 
@@ -268,3 +289,4 @@ interface ReadError { problem: ReadProblem; message: string }
 | Tests | Vitest |
 | Fonts | Archivo — self-hosted via Fontsource |
 | Hosting | GitHub Pages via GitHub Actions |
+| Offline | Generated service worker, web app manifest |

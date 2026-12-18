@@ -2,7 +2,7 @@
 
 **Your bank may owe you money.** Owo Back reads your Nigerian bank statement, checks every charge against the CBN rules that applied on that day, and tells you how much you may have overpaid. Then it writes the complaint letter for you.
 
-Your statement is read and checked in your browser. **It never leaves your device.**
+Your statement is read and checked in your browser. **It never leaves your device.** After the first visit it even works with no connection: try it in airplane mode.
 
 **Try it:** https://akxmaks.github.io/Owo-Back/ (tap "Try a sample statement" if you don't want to use your own).
 
@@ -32,9 +32,15 @@ Built for **Zura Hack: Beta Edition**, Fintech and payments track.
 
    VAT charged on an overcharged fee is added to the refund, also when a bank shows the fee and VAT in one line ("NIP CHARGE + VAT"). Each kobo is counted once, even when two rules flag the same charge. Charges the bank already reversed are left out, and other refunds of charges are shown so you can deduct them.
 3. **Shows the result.** The statement runs past and every overcharge gets stamped. You see the total, charges by month and each case with the exact rule and a link to the CBN document.
-4. **Prepares the claim.** A complaint letter (PDF), the evidence (CSV), a 30-day reminder for your calendar, and the CBN escalation address. Banks must resolve complaints on excess charges within 30 days; after that you can write to the [CBN Consumer Protection Department](https://www.cbn.gov.ng/FinInc/FinLit/LodgeComplaint.html).
+4. **Tells the story of your year.** A 30-second stories-style recap: how often the bank charged you, the total, your most expensive month, the biggest drain and what you may get back. The last slide saves as a 9:16 image for your WhatsApp status, with amounts only.
+5. **Prepares the claim.** A complaint letter (PDF), the evidence (CSV), a 30-day reminder for your calendar, and the CBN escalation address. Banks must resolve complaints on excess charges within 30 days; after that you can write to the [CBN Consumer Protection Department](https://www.cbn.gov.ng/FinInc/FinLit/LodgeComplaint.html).
 
 Owo Back never says a bank broke the law. It says "possible overcharge", "duplicate" or "worth checking", always with the rule.
+
+## Small things
+
+- The home page counts what eight Nigerian banking groups earn in e-banking and card fees while you read it, at their 2026 pace.
+- Installable on a phone, works offline, and the PDF password never leaves the device.
 
 ## How it works
 
@@ -71,6 +77,7 @@ npm run build
 - Scanned statements (pictures of pages) and old binary .xls files can't be read. Download the statement again as PDF, or save it as .xlsx or CSV.
 - Transfers between your own accounts can't always be told apart from transfers to others, so the account maintenance cap is an estimate on the safe side.
 - SMS charges are only flagged for review: the guide allows cost recovery without a fixed price.
+- The 2026 Guide to Charges was released as an exposure draft in April 2026 with 1 May 2026 as its effective date, and was widely reported as in force from that day. In December 2026 the Senate asked the CBN for a certified copy of the final version. Findings under the 2026 guide say so, with the date and section.
 - This is not legal or financial advice.
 
 ## Credits
