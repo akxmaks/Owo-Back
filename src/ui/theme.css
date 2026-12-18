@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/inter-tight";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-ink: #0c1a14;
+  --color-ink-soft: #3d4d45;
+  --color-paper: #f6f1e7;
+  --color-paper-deep: #ece4d3;
+  --color-forest: #0b3d2e;
+  --color-forest-deep: #072a20;
+  --color-naira: #12a05c;
+  --color-gold: #f2b705;
+  --color-gold-soft: #fbe7a1;
+  --color-flag: #e4483b;
+  --color-flag-soft: #fbd5d0;
+  --color-review: #d98a1c;
+  --color-line: #d9cfbb;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 0 rgb(12 26 20 / 0.06), 0 12px 32px -12px rgb(12 26 20 / 0.25);
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
