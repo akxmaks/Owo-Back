@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { Button } from '../../ui/Button.tsx';
 import { Paper } from '../../ui/Paper.tsx';
+import { FeeTicker } from './FeeTicker.tsx';
 
 interface LockedInfo {
   fileName: string;
@@ -93,7 +94,11 @@ export function UploadScreen({ busy, error, locked, onFile, onSample, onUnlock, 
         what you may have overpaid.
       </p>
 
-      <Paper className="mt-10 p-3 sm:p-4">
+      <div className="mt-8">
+        <FeeTicker />
+      </div>
+
+      <Paper className="mt-8 p-3 sm:p-4">
         {locked ? (
           <UnlockForm locked={locked} busy={busy} onUnlock={onUnlock} onCancel={onCancelUnlock} />
         ) : (
@@ -142,8 +147,8 @@ export function UploadScreen({ busy, error, locked, onFile, onSample, onUnlock, 
       </Paper>
 
       <p className="mt-10 max-w-[60ch] leading-relaxed text-ink-soft">
-        <strong className="font-semibold text-ink">On 3 December 2026</strong> the Senate gave the CBN 60 days to
-        audit two years of bank charges and order refunds. You can check your own charges today.
+        <strong className="font-semibold text-ink">In December 2026</strong> the Senate gave the CBN 60 days to audit
+        two years of bank charges and order refunds. You can check your own charges today.
       </p>
 
       <ol className="mt-10 grid gap-5 sm:grid-cols-3">

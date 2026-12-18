@@ -11,7 +11,7 @@ Built for **Zura Hack: Beta Edition**, Fintech and payments track.
 ## The problem
 
 - Eight Nigerian banking groups earned [₦521.79 billion](https://techeconomy.ng/senate-gives-cbn-60-days-to-audit-over-521bn-bank-charges) from electronic banking and card fees in the first nine months of 2026.
-- On 3 December 2026 the Senate gave the CBN 60 days to audit two years of charges, citing duplicate, excessive and unauthorised debits, and directed refunds.
+- In early December 2026 the Senate gave the CBN 60 days to audit two years of charges, citing duplicate, excessive and unauthorised debits, and directed refunds.
 - The rules changed twice in 2026: stamp duty moved from receiver to sender on 1 January, and a new CBN Guide to Charges took effect on 1 May. Few people know which charge was allowed when.
 - Today the only way to check is to go through a statement line by line in Excel.
 
