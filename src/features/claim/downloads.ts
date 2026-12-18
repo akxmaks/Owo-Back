@@ -9,8 +9,11 @@ export function downloadBlob(blob: Blob, fileName: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const EXCEL_UTF8_MARK = '\uFEFF';
+
 export function downloadText(text: string, fileName: string, type: string) {
-  downloadBlob(new Blob([text], { type }), fileName);
+  const content = type.startsWith('text/csv') ? `${EXCEL_UTF8_MARK}${text}` : text;
+  downloadBlob(new Blob([content], { type: `${type};charset=utf-8` }), fileName);
 }
 
 export function mailtoLink(to: string, subject: string, body: string): string {
