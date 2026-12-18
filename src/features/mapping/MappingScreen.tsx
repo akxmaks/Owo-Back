@@ -6,6 +6,7 @@ import type { AccountType } from '../../domain/transaction.ts';
 import type { ColumnMapping } from '../../parsing/columns/guessColumns.ts';
 import { normalize } from '../../parsing/normalize.ts';
 import { Button } from '../../ui/Button.tsx';
+import { Listbox, type ListboxOption } from '../../ui/Listbox.tsx';
 import { Paper } from '../../ui/Paper.tsx';
 
 type Field = 'date' | 'narration' | 'debit' | 'credit' | 'amount' | 'direction' | 'balance';
@@ -70,12 +71,22 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
   const columns = useMemo(
     () =>
       Array.from({ length: width }, (_, index) => {
-        const sample = body.map((row) => row[index] ?? '').find((cell) => cell.trim() !== '') ?? '';
+        const samples = [...new Set(body.map((row) => (row[index] ?? '').trim()).filter((cell) => cell !== ''))].slice(0, 2);
         const name = guess.headers[index]?.trim() || `Column ${index + 1}`;
-        return { index, name, sample: sample.length > 22 ? `${sample.slice(0, 21)}…` : sample };
+        return { index, name, detail: samples.map((sample) => (sample.length > 24 ? `${sample.slice(0, 23)}…` : sample)).join(', ') };
       }),
     [width, body, guess],
   );
+
+  const optionsFor = (field: Field): ListboxOption[] => [
+    { value: null, label: FIELD_LABELS[field].optional ? 'Not in my statement' : 'Choose a column' },
+    ...columns.map((column) => ({
+      value: column.index,
+      label: column.name,
+      detail: column.detail || 'Empty column',
+      badge: guess.mapping?.[field] === column.index ? 'Suggested' : undefined,
+    })),
+  ];
 
   const [picks, setPicks] = useState<Picks>(() => picksFrom(guess.mapping));
   const [mode, setMode] = useState<AmountMode>(guess.mapping?.amount !== null && guess.mapping?.amount !== undefined ? 'single' : 'split');
@@ -120,25 +131,19 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
             const picked = picks[field];
             return (
               <li key={field} className="grid gap-2 border-b border-rule px-5 py-4 last:border-0 sm:grid-cols-[11rem_1fr] sm:items-center sm:gap-6 sm:px-6">
-                <label htmlFor={`column-${field}`} className="block">
-                  <span className="block font-semibold">{label}</span>
+                <span className="block">
+                  <span id={`column-${field}-label`} className="block font-semibold">
+                    {label}
+                  </span>
                   <span className="block text-sm text-ink-soft">{hint}</span>
-                </label>
-                <select
-                  id={`column-${field}`}
-                  value={picked ?? ''}
-                  onChange={(event) => setPicks((current) => ({ ...current, [field]: event.target.value === '' ? null : Number(event.target.value) }))}
-                  className={`select-chevron w-full min-w-0 appearance-none rounded-lg border bg-paper py-3 pl-3 pr-10 text-base ${
-                    picked === null ? (optional ? 'border-rule text-ink-soft' : 'border-stamp text-stamp') : 'border-flag/45 text-ink'
-                  }`}
-                >
-                  <option value="">{optional ? 'Not in my statement' : 'Choose a column'}</option>
-                  {columns.map((column) => (
-                    <option key={column.index} value={column.index}>
-                      {column.sample ? `${column.name}: ${column.sample}` : column.name}
-                    </option>
-                  ))}
-                </select>
+                </span>
+                <Listbox
+                  labelledBy={`column-${field}-label`}
+                  value={picked}
+                  options={optionsFor(field)}
+                  tone={picked !== null ? 'picked' : optional ? 'optional' : 'missing'}
+                  onChange={(value) => setPicks((current) => ({ ...current, [field]: value }))}
+                />
               </li>
             );
           })}
