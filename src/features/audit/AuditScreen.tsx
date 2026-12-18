@@ -1,0 +1,107 @@
+import { useMemo, useState } from 'react';
+import type { AuditState } from '../../app/useAuditFlow.ts';
+import { formatLongDate } from '../../domain/dates.ts';
+import { formatNaira } from '../../domain/money.ts';
+import { Button } from '../../ui/Button.tsx';
+import { Paper } from '../../ui/Paper.tsx';
+import { Stamp } from '../../ui/Stamp.tsx';
+import { ChargesByMonth } from './ChargesByMonth.tsx';
+import { FindingGroupView } from './FindingGroupView.tsx';
+import { OwedCounter } from './OwedCounter.tsx';
+import { StatementScan } from './StatementScan.tsx';
+import { chargeCount, flaggedChargeCount, groupFindings, markedRows, monthlyBars } from './summarize.ts';
+
+const SCAN_MS = 4200;
+
+interface AuditScreenProps {
+  audit: AuditState;
+  onClaim: () => void;
+}
+
+export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
+  const { report, transactions, byId } = audit;
+  const marks = useMemo(() => markedRows(report, byId), [report, byId]);
+  const groups = useMemo(() => groupFindings(report.findings), [report]);
+  const bars = useMemo(() => monthlyBars(report, transactions), [report, transactions]);
+  const [scanning, setScanning] = useState(true);
+  const flagged = flaggedChargeCount(marks);
+  const charges = chargeCount(transactions);
+  const owesMoney = report.owedKobo > 0;
+
+  return (
+    <div className="space-y-8 pt-2">
+      <Paper className="relative overflow-hidden px-6 pb-7 pt-6 sm:px-8">
+        <p className="text-ink-soft">{owesMoney ? 'Your bank may owe you' : 'Charges checked'}</p>
+        <div className="mt-1 flex flex-wrap items-end gap-x-6 gap-y-3">
+          {owesMoney ? (
+            <OwedCounter amount={report.owedKobo} durationSeconds={SCAN_MS / 1000} className="wide text-[clamp(2.8rem,11vw,5.4rem)] font-extrabold leading-none tracking-[-0.03em] text-stamp" />
+          ) : (
+            <span className="wide text-[clamp(2.4rem,9vw,4.4rem)] font-extrabold leading-none text-flag">Nothing owed</span>
+          )}
+          {!scanning && owesMoney && <Stamp label="Overcharged" size="lg" rotate={-9} className="mb-2" />}
+        </div>
+        <div className="mt-5 space-y-1 text-[0.95rem] leading-relaxed">
+          <p>
+            {owesMoney
+              ? `${flagged} of ${charges} charges break a CBN or tax rule that applied on their date.`
+              : `All ${charges} charges we could match are within the CBN limits.`}
+          </p>
+          <p className="text-ink-soft">
+            Statement from {formatLongDate(report.period.from)} to {formatLongDate(report.period.to)}, {report.transactionCount.toLocaleString('en-NG')} transactions.
+          </p>
+          {report.reviewKobo > 0 && (
+            <p className="text-ink-soft">
+              Plus <span className="font-semibold text-query">{formatNaira(report.reviewKobo)}</span> in SMS charges worth asking about.
+            </p>
+          )}
+        </div>
+        {!scanning && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button onClick={onClaim}>{owesMoney ? 'Claim it back' : 'See the details'}</Button>
+            <a href="#findings" className="inline-flex min-h-12 items-center rounded-full px-5 font-semibold text-ink ring-1 ring-rule hover:ring-ink-soft">
+              See what we found
+            </a>
+          </div>
+        )}
+      </Paper>
+
+      {scanning ? (
+        <StatementScan transactions={transactions} marks={marks} durationMs={SCAN_MS} onDone={() => setScanning(false)} />
+      ) : (
+        <>
+          <Paper className="px-5 py-6 sm:px-8">
+            <h2 className="wide text-xl font-bold">Charges by month</h2>
+            <p className="mt-1 text-sm text-ink-soft">Hover or tap a month to see the amounts.</p>
+            <div className="mt-5">
+              <ChargesByMonth bars={bars} />
+            </div>
+          </Paper>
+
+          <Paper id="findings" className="overflow-hidden">
+            <div className="border-b border-rule px-5 pb-4 pt-6 sm:px-6">
+              <h2 className="wide text-xl font-bold">What we found</h2>
+              <p className="mt-1 text-sm text-ink-soft">
+                Open a line to see each charge, the rule it breaks and the link to the CBN document. A charge that appears in
+                two lines is counted once in the total.
+              </p>
+            </div>
+            {groups.length > 0 ? (
+              <ul>
+                {groups.map((group) => (
+                  <FindingGroupView key={group.key} group={group} byId={byId} />
+                ))}
+              </ul>
+            ) : (
+              <p className="px-6 py-6">No charge broke a rule we check. Keep the statement: you can check again next month.</p>
+            )}
+            {audit.skippedRows > 0 && (
+              <p className="border-t border-rule px-6 py-4 text-sm text-ink-soft">
+                {audit.skippedRows} lines without a date or amount were skipped, such as opening balances and page totals.
+              </p>
+            )}
+          </Paper>
+        </>
+      )}
+    </div>
+  );
+}

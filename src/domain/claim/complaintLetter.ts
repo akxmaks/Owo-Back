@@ -13,7 +13,8 @@ export const CBN_COMPLAINTS_EMAIL = 'cpd@cbn.gov.ng';
 
 export function maskAccountNumber(accountNumber: string): string {
   const digits = accountNumber.replace(/\D/g, '');
-  return digits.length >= 4 ? `******${digits.slice(-4)}` : accountNumber;
+  if (digits.length >= 4) return `******${digits.slice(-4)}`;
+  return accountNumber.trim() || '[account number]';
 }
 
 function findingLine(item: Finding, index: number): string {
@@ -26,7 +27,7 @@ export function complaintSubject(details: ClaimantDetails): string {
 }
 
 export function complaintLetter(report: AuditReport, details: ClaimantDetails, today: IsoDate): string {
-  const refundable = report.findings.filter((item) => item.severity !== 'review');
+  const refundable = new Set(report.findings.filter((item) => item.severity !== 'review').map((item) => item.primaryId));
   const review = report.findings.filter((item) => item.severity === 'review');
   const deadline = formatLongDate(addDays(today, COMPLAINT_DAYS));
 
@@ -48,7 +49,7 @@ export function complaintLetter(report: AuditReport, details: ClaimantDetails, t
     '',
     `I have reviewed my statement for ${formatLongDate(report.period.from)} to ${formatLongDate(report.period.to)}. Some charges do not match the CBN Guide to Charges or the stamp duty rules in force on the dates they were made.`,
     '',
-    `Possible overcharges: ${refundable.length}, totalling ${formatNaira(report.owedKobo)}.`,
+    `Charges concerned: ${refundable.size}, totalling ${formatNaira(report.owedKobo)}.`,
     ...(review.length > 0 ? [`Charges to explain: ${review.length}.`] : []),
     '',
     'Details:',

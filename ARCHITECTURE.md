@@ -70,7 +70,7 @@ owo-back/
 │   ├── main.tsx                        React entry
 │   ├── app/
 │   │   ├── App.tsx                     step machine: upload → mapping → audit → claim
-│   │   └── useAuditFlow.ts             flow state (file, table, mapping, report)
+│   │   └── useAuditFlow.ts             flow state: read file, guess columns, run audit
 │   ├── domain/
 │   │   ├── money.ts                    kobo integers, ₦ formatting, sums
 │   │   ├── dates.ts                    ISO date helpers, period ranges
@@ -105,6 +105,7 @@ owo-back/
 │   │   ├── rawTable.ts                 RawTable, StatementFormat, ParseIssue types
 │   │   ├── readStatement.ts            File → RawTable (picks the reader, loads heavy ones lazily)
 │   │   ├── detectFormat.ts             PDF / XLSX / CSV by bytes and extension
+│   │   ├── accountType.ts              savings / current from the statement header
 │   │   ├── values.ts                   date and amount parsing (₦, commas, DR/CR, brackets)
 │   │   ├── pdf/
 │   │   │   ├── textItem.ts             PdfTextItem type
@@ -119,27 +120,28 @@ owo-back/
 │   │   └── normalize.ts                RawTable + ColumnMapping → Transaction[]
 │   ├── features/
 │   │   ├── upload/
-│   │   │   ├── UploadScreen.tsx        drop zone, "try demo statement", privacy note
-│   │   │   └── useStatementFile.ts     reads and parses the file
+│   │   │   └── UploadScreen.tsx        drop zone, "try a sample statement", privacy note
 │   │   ├── mapping/
-│   │   │   └── MappingScreen.tsx       preview + confirm detected columns
+│   │   │   └── MappingScreen.tsx       preview + confirm detected columns, account type
 │   │   ├── audit/
-│   │   │   ├── AuditScreen.tsx         layout of the result
+│   │   │   ├── AuditScreen.tsx         result: owed amount, chart, findings
+│   │   │   ├── StatementScan.tsx       the statement ticking past, overcharges get stamped
 │   │   │   ├── OwedCounter.tsx         animated "your bank may owe you ₦X"
-│   │   │   ├── ChargeTimeline.tsx      every charge on a timeline, flagged ones glow
-│   │   │   └── FindingCard.tsx         one finding with rule citation and evidence rows
+│   │   │   ├── ChargesByMonth.tsx      stacked monthly bars, May 2026 guide marker, tooltip, table view
+│   │   │   ├── FindingGroupView.tsx    one group of findings with rule citation and cases
+│   │   │   └── summarize.ts            groups findings, marks rows, monthly bars
 │   │   ├── claim/
-│   │   │   ├── ClaimScreen.tsx         next steps: bank → 30 days → CBN
-│   │   │   └── letterPdf.ts            complaint letter as PDF (jsPDF)
+│   │   │   ├── ClaimScreen.tsx         three steps: bank → 30 days → CBN
+│   │   │   ├── letterPdf.ts            complaint letter as PDF (jsPDF, loaded on demand)
+│   │   │   └── downloads.ts            file downloads and mailto links
 │   │   └── share/
 │   │       └── ShareCard.tsx           PNG for X, amount only
 │   └── ui/
-│       ├── theme.css                   tokens: colors, type, spacing
+│       ├── theme.css                   tokens: colours, Archivo widths, paper shadow
 │       ├── Button.tsx
-│       ├── Card.tsx
-│       ├── Badge.tsx
-│       ├── Stepper.tsx
-│       └── motion.ts                   shared animation presets
+│       ├── Paper.tsx                   white sheet on the green desk
+│       ├── Stamp.tsx                   rubber-stamp label with ink texture
+│       └── Logo.tsx
 └── tests/
     ├── domain/                         rules, audit, money, classify, linkFees, claim
     └── parsing/                        values, and the full PDF/CSV pipeline on the demo statement
@@ -243,11 +245,11 @@ interface ColumnMapping {
 | Concern | Choice |
 |---|---|
 | Build | Vite, TypeScript (strict) |
-| UI | React, Tailwind CSS, Framer Motion |
+| UI | React, Tailwind CSS, Motion |
 | PDF parsing | pdfjs-dist (parses in its own worker) |
 | CSV / XLSX | Papa Parse, read-excel-file |
 | PDF output | jsPDF |
 | Share image | html-to-image |
 | Tests | Vitest |
-| Fonts | Bricolage Grotesque, Inter Tight, JetBrains Mono — self-hosted via Fontsource |
+| Fonts | Archivo (variable width) — self-hosted via Fontsource |
 | Hosting | GitHub Pages via GitHub Actions |

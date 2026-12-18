@@ -97,7 +97,8 @@ export function rowsFromTextItems(items: readonly PdfTextItem[]): RawTable {
   const narrationColumn = columns.findIndex((column) => column.role === 'narration');
   const maxGap = typicalGap(lines) * CONTINUATION_GAP_FACTOR;
 
-  const rows: string[][] = [columns.map((column) => column.label)];
+  const preamble = lines.slice(0, headerIndex).map((line) => [lineText(line).join(' ')]);
+  const rows: string[][] = [...preamble, columns.map((column) => column.label)];
   let previous: Line | null = null;
 
   for (const line of lines.slice(headerIndex + 1)) {
