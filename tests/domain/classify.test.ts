@@ -61,3 +61,18 @@ describe('fees shown together with their VAT', () => {
     ).toEqual(['transfer_fee', 'transfer_fee', 'transfer_fee', 'vat']);
   });
 });
+
+describe('abbreviated fee narrations', () => {
+  it('reads CHG, CHRG and TFR the way banks shorten them', () => {
+    expect(
+      kindsOf([
+        ['2026-06-01', 'NIP CHG 000013260601', 10],
+        ['2026-06-01', 'TFR CHRGS', 25],
+        ['2026-06-01', 'SMS ALERT CHG MAY', 80],
+        ['2026-06-01', 'ATM WDL CHG', 35],
+        ['2026-06-01', 'STAMP DTY', 50],
+        ['2025-06-01', 'ELECT MONEY TRF LEVY', 50],
+      ]),
+    ).toEqual(['transfer_fee', 'transfer_fee', 'sms_alert', 'atm_fee', 'stamp_duty', 'emtl']);
+  });
+});

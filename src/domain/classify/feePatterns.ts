@@ -5,12 +5,25 @@ export interface FeePattern {
   pattern: RegExp;
 }
 
+const CHARGE = String.raw`(charges?|chrgs?|chgs?|fees?|commissions?|comms?)`;
+const TRANSFER = String.raw`(nip|nibss|trf|tfr|transfer|eft|instant\s*payment)`;
+
+function words(source: string): RegExp {
+  return new RegExp(source, 'i');
+}
+
 export const FEE_PATTERNS: readonly FeePattern[] = [
   { kind: 'vat', pattern: /\b(vat|value\s*added\s*tax)\b/i },
-  { kind: 'stamp_duty', pattern: /\bstamp\s*duty\b|\bs\/duty\b/i },
-  { kind: 'emtl', pattern: /\bemtl\b|electronic\s*money\s*transfer\s*levy|\be-?levy\b/i },
+  { kind: 'stamp_duty', pattern: /\bstamp\s*(duty|dty)\b|\bs\/duty\b/i },
+  {
+    kind: 'emtl',
+    pattern: /\bemtl\b|\belect\w*\s*money\s*tr\w*\s*levy|\bemt\s*levy\b|\be-?levy\b/i,
+  },
   { kind: 'email_alert', pattern: /\be-?mail\s*(alert|notification)s?\b/i },
-  { kind: 'sms_alert', pattern: /\bsms\b.*\b(alert|charge|notification|fee)s?\b|\b(alert|notification)\s*charges?\b/i },
+  {
+    kind: 'sms_alert',
+    pattern: words(String.raw`\bsms\b.*\b(alerts?|notifications?|${CHARGE})\b|\b(alert|notification)\s*${CHARGE}\b`),
+  },
   {
     kind: 'card_maintenance',
     pattern: /\b(debit\s*)?card\s*(maint\w*|mgt|management|maintenance)\b|\bmaint\w*\s*fee\s*(on\s*)?card\b/i,
@@ -19,12 +32,12 @@ export const FEE_PATTERNS: readonly FeePattern[] = [
     kind: 'account_maintenance',
     pattern: /\b(a\/?c|acct|account)\s*maint\w*\b|\bcamf\b|\bcot\b|\bmaintenance\s*fee\b|\bmgt\s*fee\b/i,
   },
-  { kind: 'atm_fee', pattern: /\batm\b.*\b(fee|charge|commission)s?\b|\bremote\s*on[-\s]?us\b/i },
+  { kind: 'atm_fee', pattern: words(String.raw`\batm\b.*\b${CHARGE}\b|\bremote\s*on[-\s]?us\b`) },
   {
     kind: 'transfer_fee',
-    pattern: /\b(nip|nibss|trf|transfer|eft|instant\s*payment)\b.*\b(charge|fee|commission|comm)s?\b|\b(charge|fee|commission|comm)s?\b.*\b(nip|nibss|trf|transfer|eft)\b/i,
+    pattern: words(String.raw`\b${TRANSFER}\b.*\b${CHARGE}\b|\b${CHARGE}\b.*\b${TRANSFER}\b`),
   },
-  { kind: 'other_fee', pattern: /\b(charge|charges|commission|levy)\b/i },
+  { kind: 'other_fee', pattern: words(String.raw`\b(charges?|chrgs?|chgs?|commissions?|levy)\b`) },
 ];
 
 export const MOVEMENT_PATTERNS: readonly { kind: MovementKind; pattern: RegExp }[] = [
@@ -36,7 +49,7 @@ export const VAT_INCLUDED = /(\+|&|\band\b|\bincl\w*\.?|\bwith)\s*(of\s*)?vat\b/
 
 export const REVERSAL_WORDS = /\b(rev|reversal|reversed|rvsl|rvs|refund|refunded|reimburse\w*)\b/i;
 
-export const FEE_WORDS = /\b(charges?|fees?|comm(ission)?|levy|duty|vat|sms|alerts?|maint\w*|cot|camf|emtl)\b/i;
+export const FEE_WORDS = /\b(charges?|chrgs?|chgs?|fees?|comm(ission)?s?|levy|duty|vat|sms|alerts?|maint\w*|cot|camf|emtl)\b/i;
 
 export const TRANSFER_WORDS = /\b(nip|nibss|trf|transfer|tfr|ft|mobile|ussd|instant|from|to)\b/i;
 
