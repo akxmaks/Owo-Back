@@ -61,9 +61,11 @@ owo-back/
 │   ├── favicon.svg                     app icon
 │   ├── og.png                          social preview
 │   └── samples/
-│       └── demo-statement.pdf          synthetic statement ("Demo Bank"), clearly labelled
+│       ├── demo-statement.pdf          synthetic statement ("Demo Bank"), clearly labelled
+│       └── demo-statement.csv          the same statement as CSV
 ├── scripts/
-│   └── makeDemoStatement.ts            generates the synthetic demo statement
+│   ├── demoStatementData.ts            deterministic synthetic statement for "Demo Bank"
+│   └── makeDemoStatement.ts            writes it as PDF and CSV into public/samples
 ├── src/
 │   ├── main.tsx                        React entry
 │   ├── app/
@@ -100,16 +102,20 @@ owo-back/
 │   │       ├── evidenceCsv.ts          flagged rows with rule references
 │   │       └── reminderIcs.ts          30-day escalation reminder
 │   ├── parsing/
-│   │   ├── rawTable.ts                 RawTable type
+│   │   ├── rawTable.ts                 RawTable, StatementFormat, ParseIssue types
+│   │   ├── readStatement.ts            File → RawTable (picks the reader, loads heavy ones lazily)
 │   │   ├── detectFormat.ts             PDF / XLSX / CSV by bytes and extension
+│   │   ├── values.ts                   date and amount parsing (₦, commas, DR/CR, brackets)
 │   │   ├── pdf/
+│   │   │   ├── textItem.ts             PdfTextItem type
 │   │   │   ├── readPdfTextItems.ts     pdf.js (its own worker) → positioned text items
-│   │   │   └── rowsFromTextItems.ts    rebuilds table rows from text positions
+│   │   │   └── rowsFromTextItems.ts    rebuilds table rows: header columns, right-aligned amounts, wrapped narrations
 │   │   ├── sheet/
 │   │   │   ├── parseCsv.ts             CSV → RawTable (Papa Parse)
 │   │   │   └── parseXlsx.ts            XLSX → RawTable (read-excel-file)
 │   │   ├── columns/
-│   │   │   └── guessColumns.ts         header heuristics: date, narration, debit, credit, balance
+│   │   │   ├── headerWords.ts          header keywords per column role
+│   │   │   └── guessColumns.ts         header row + column mapping, falls back to content
 │   │   └── normalize.ts                RawTable + ColumnMapping → Transaction[]
 │   ├── features/
 │   │   ├── upload/
@@ -135,8 +141,8 @@ owo-back/
 │       ├── Stepper.tsx
 │       └── motion.ts                   shared animation presets
 └── tests/
-    ├── domain/                         rules, audit, money, linkFees
-    └── parsing/                        guessColumns, normalize, rowsFromTextItems
+    ├── domain/                         rules, audit, money, classify, linkFees, claim
+    └── parsing/                        values, and the full PDF/CSV pipeline on the demo statement
 ```
 
 ## Contracts
@@ -217,7 +223,7 @@ interface ColumnMapping {
   debit: number | null; credit: number | null;
   amount: number | null;                  // signed single-column statements
   balance: number | null;
-  dateFormat: 'dd/mm/yyyy' | 'yyyy-mm-dd' | 'dd-MMM-yyyy';
+  dateOrder: 'dmy' | 'mdy' | 'ymd';       // numeric dates only; month names are always understood
 }
 ```
 
