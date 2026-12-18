@@ -4,7 +4,7 @@
 
 Your statement is read and checked in your browser. **It never leaves your device.** After the first visit it even works with no connection: try it in airplane mode.
 
-**Try it:** https://akxmaks.github.io/Owo-Back/ (tap "Try a sample statement" if you don't want to use your own).
+**Try it:** https://owo-back.vercel.app (tap "Try a sample statement" if you don't want to use your own). Mirror: https://akxmaks.github.io/Owo-Back/
 
 Built for **Zura Hack: Beta Edition**, Fintech and payments track.
 

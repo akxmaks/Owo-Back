@@ -295,5 +295,5 @@ interface ReadError { problem: ReadProblem; message: string }
 | Share image | html-to-image |
 | Tests | Vitest |
 | Fonts | Archivo — self-hosted via Fontsource |
-| Hosting | GitHub Pages via GitHub Actions |
+| Hosting | Vercel (production, deploys every push to main); GitHub Pages via GitHub Actions as a mirror |
 | Offline | Generated service worker, web app manifest |
