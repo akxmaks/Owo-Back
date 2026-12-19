@@ -1,20 +1,14 @@
 import { useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
 import { BANK_FEES_2026, bankFeesAfter, bankFeesPerSecond } from '../../domain/facts.ts';
 import { formatNaira } from '../../domain/money.ts';
+import { useElapsedSeconds } from '../../ui/useElapsed.ts';
 
 const FAST_TICK_MS = 60;
 const CALM_TICK_MS = 1000;
 
 export function FeeTicker() {
   const reduceMotion = useReducedMotion();
-  const [seconds, setSeconds] = useState(0);
-
-  useEffect(() => {
-    const start = performance.now();
-    const timer = window.setInterval(() => setSeconds((performance.now() - start) / 1000), reduceMotion ? CALM_TICK_MS : FAST_TICK_MS);
-    return () => window.clearInterval(timer);
-  }, [reduceMotion]);
+  const seconds = useElapsedSeconds(reduceMotion ? CALM_TICK_MS : FAST_TICK_MS);
 
   return (
     <div className="flex gap-3">

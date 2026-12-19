@@ -18,7 +18,7 @@ export function Button({ tone = 'primary', className = '', children, ...props }:
   return (
     <button
       type="button"
-      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[0.95rem] font-semibold transition-colors disabled:cursor-not-allowed ${TONES[tone]} ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[0.95rem] font-semibold transition-[color,background-color,box-shadow,transform] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 ${TONES[tone]} ${className}`}
       {...props}
     >
       {children}

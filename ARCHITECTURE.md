@@ -88,10 +88,11 @@ owo-back/
 ├── src/
 │   ├── main.tsx                        React entry
 │   ├── app/
-│   │   ├── App.tsx                     step machine: upload → mapping → audit → claim
+│   │   ├── App.tsx                     step machine: upload → mapping → audit → claim; later steps load on demand and are preloaded when idle, with a short transition between steps
 │   │   ├── useAuditFlow.ts             flow state: read file, unlock PDF, guess columns, run audit
 │   │   ├── FlowSteps.tsx               step bar: statement → columns → results → claim
-│   │   ├── SiteFooter.tsx              disclaimer, source code and CBN document links
+│   │   ├── SiteFooter.tsx              receipt, disclaimer, source code and CBN links, large shimmering wordmark
+│   │   ├── VisitReceipt.tsx            receipt for the visit: time on the page, fees banks earned meanwhile, charges checked, owed
 │   │   └── offline.ts                  registers the service worker, reports when the app works offline
 │   ├── domain/
 │   │   ├── money.ts                    kobo integers, ₦ formatting, sums
@@ -152,7 +153,8 @@ owo-back/
 │   │   │   ├── UploadScreen.tsx        home: hero, drop zone, alert checker, how it works, myth or fact, rules, questions
 │   │   │   ├── UnlockForm.tsx          password form for locked PDFs
 │   │   │   ├── FeeTicker.tsx           live counter: bank fees earned since the page opened
-│   │   │   ├── HeroStatement.tsx       sample statement whose charges get stamped, with the rule for each
+│   │   │   ├── HeroStatement.tsx       sample statement checked line by line: counter, stamps with the rule, running total, replay
+│   │   │   ├── BigNumbers.tsx          three numbers that count up when scrolled into view, with sources
 │   │   │   ├── MythOrFact.tsx          eight flip cards: guess myth or fact, the back shows the rule and its link
 │   │   │   ├── myths.ts                claims, answers and the source of each
 │   │   │   ├── samples.ts              the three sample statements: file, type and account type
@@ -193,7 +195,8 @@ owo-back/
 │       ├── Paper.tsx                   white card
 │       ├── Stamp.tsx                   rubber-stamp label with ink texture, optional haptic thump
 │       ├── haptics.ts                  short vibration on phones that support it, off with reduced motion
-│       ├── CountUp.tsx                 number that counts up once
+│       ├── CountUp.tsx                 number that counts from its last value to the new one
+│       ├── useElapsed.ts               one page clock shared by the fee counter and the receipt
 │       ├── Listbox.tsx                 accessible custom select: popover on desktop, bottom sheet on phones
 │       ├── StickyBar.tsx               phone-only action bar pinned above the home indicator
 │       ├── useMediaQuery.ts            phone, desktop and touch queries

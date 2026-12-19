@@ -1,5 +1,7 @@
+import type { AuditReport } from '../domain/audit/finding.ts';
 import { SOURCES } from '../domain/rules/sources.ts';
 import { Logo } from '../ui/Logo.tsx';
+import { VisitReceipt } from './VisitReceipt.tsx';
 
 const LINKS: readonly { label: string; url: string }[] = [
   { label: 'Source code', url: 'https://github.com/akxmaks/Owo-Back' },
@@ -8,10 +10,15 @@ const LINKS: readonly { label: string; url: string }[] = [
   { label: 'How to complain to the CBN', url: SOURCES.complaints.url },
 ];
 
-export function SiteFooter() {
+interface SiteFooterProps {
+  report: AuditReport | null;
+}
+
+export function SiteFooter({ report }: SiteFooterProps) {
   return (
-    <footer className="mt-24 border-t border-rule pt-8 text-sm leading-relaxed text-ink-soft">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+    <footer className="@container mt-24 overflow-hidden border-t border-rule pt-10 text-sm leading-relaxed text-ink-soft">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)_auto] lg:gap-12">
+        <VisitReceipt report={report} />
         <div className="max-w-[46ch]">
           <span className="inline-flex rounded-lg field-glow px-2.5 py-1.5">
             <Logo />
@@ -21,7 +28,7 @@ export function SiteFooter() {
             statement is read in this browser and is never uploaded.
           </p>
         </div>
-        <ul className="grid gap-2 sm:text-right">
+        <ul className="grid content-start gap-2 lg:text-right">
           {LINKS.map((link) => (
             <li key={link.label}>
               <a href={link.url} target="_blank" rel="noreferrer" className="font-medium text-flag underline-offset-4 hover:underline">
@@ -31,6 +38,12 @@ export function SiteFooter() {
           ))}
         </ul>
       </div>
+      <p
+        aria-hidden
+        className="wordmark-fill -mb-[0.17em] mt-14 select-none whitespace-nowrap text-center text-[21cqw] font-extrabold leading-[0.82] tracking-[-0.055em]"
+      >
+        Owo Back
+      </p>
     </footer>
   );
 }

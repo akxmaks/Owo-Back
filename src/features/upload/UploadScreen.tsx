@@ -3,6 +3,7 @@ import { AlertChecker } from '../alerts/AlertChecker.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { Paper } from '../../ui/Paper.tsx';
 import { TOUCH, useMediaQuery } from '../../ui/useMediaQuery.ts';
+import { BigNumbers } from './BigNumbers.tsx';
 import { FeeTicker } from './FeeTicker.tsx';
 import { HeroStatement } from './HeroStatement.tsx';
 import { MythOrFact } from './MythOrFact.tsx';
@@ -175,6 +176,8 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
           </div>
         </div>
       )}
+
+      <BigNumbers />
 
       <AlertChecker
         onCheckStatement={() => {
