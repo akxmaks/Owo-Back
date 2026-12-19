@@ -48,6 +48,7 @@ Owo Back never says a bank broke the law. It says "possible overcharge", "duplic
 - "Myth or fact?": eight flip cards about bank charges in Nigeria. Guess, flip, and read the rule behind each answer.
 - On phones that support it, the overcharged stamp lands with a short vibration.
 - The sample on the home page checks itself line by line, with a running total and a replay button. At the bottom, a receipt for your visit counts what the banks earned while you were reading.
+- Every step after the first has a back button at the top left, and the phone's back gesture goes one step back instead of leaving the site. Returning to the results doesn't replay the scan.
 - Fast first load: the columns, results and claim screens load only when needed and are fetched quietly while you read the home page.
 - Made for both screens. On a phone the main action stays under your thumb, columns are picked from a bottom sheet, the recap swipes like stories and the letter goes out through the share sheet. On a computer every step uses two columns with the preview or the letter always in view, and you can drop a statement anywhere on the page.
 

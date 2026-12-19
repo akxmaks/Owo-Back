@@ -14,6 +14,7 @@ import { StatementScan } from './StatementScan.tsx';
 import { chargeCount, flaggedChargeCount, groupFindings, markedRows, monthlyBars } from './summarize.ts';
 
 const SCAN_MS = 4200;
+const SCANNED = new WeakSet<object>();
 
 interface AuditScreenProps {
   audit: AuditState;
@@ -37,7 +38,7 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
   const groups = useMemo(() => groupFindings(report.findings), [report]);
   const bars = useMemo(() => monthlyBars(report, transactions), [report, transactions]);
   const recap = useMemo(() => buildRecap(transactions, report), [transactions, report]);
-  const [scanning, setScanning] = useState(true);
+  const [scanning, setScanning] = useState(() => !SCANNED.has(report));
   const [storyOpen, setStoryOpen] = useState(false);
   const [actions, setActions] = useState<HTMLDivElement | null>(null);
   const actionsVisible = useVisible(actions);
@@ -57,7 +58,11 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
           onClaim={onClaim}
         />
         {scanning ? (
-          <StatementScan transactions={transactions} marks={marks} durationMs={SCAN_MS} onDone={() => setScanning(false)} />
+          <StatementScan transactions={transactions} marks={marks} durationMs={SCAN_MS} onDone={() => {
+              SCANNED.add(report);
+              setScanning(false);
+            }}
+          />
         ) : (
           recap.chargeCount > 0 && <RecapTeaser recap={recap} onPlay={() => setStoryOpen(true)} />
         )}

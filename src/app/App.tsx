@@ -2,10 +2,12 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { UploadScreen } from '../features/upload/UploadScreen.tsx';
 import { Logo } from '../ui/Logo.tsx';
+import { BackButton } from './BackButton.tsx';
 import { FlowSteps } from './FlowSteps.tsx';
 import { useOfflineReady } from './offline.ts';
 import { SiteFooter } from './SiteFooter.tsx';
 import { useAuditFlow } from './useAuditFlow.ts';
+import { BACK_LABEL, useStepHistory } from './useStepHistory.ts';
 
 const loadMapping = () => import('../features/mapping/MappingScreen.tsx');
 const loadAudit = () => import('../features/audit/AuditScreen.tsx');
@@ -46,6 +48,7 @@ function StepFrame({ children }: { children: ReactNode }) {
 export function App() {
   const flow = useAuditFlow();
   const offlineReady = useOfflineReady();
+  const goBack = useStepHistory(flow.step, flow.showStep);
   const showRestart = flow.step === 'audit' || flow.step === 'claim';
 
   useEffect(() => {
@@ -76,8 +79,11 @@ export function App() {
 
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pt-8 sm:px-8 sm:pt-12">
         {flow.step !== 'upload' && (
-          <div className="mb-8 max-w-3xl sm:mb-10">
-            <FlowSteps current={flow.step} />
+          <div className="mb-8 flex max-w-3xl items-center gap-3 sm:mb-10 sm:gap-5">
+            <BackButton label={BACK_LABEL[flow.step]} onBack={goBack} />
+            <div className="min-w-0 flex-1">
+              <FlowSteps current={flow.step} />
+            </div>
           </div>
         )}
         <main className="flex-1">

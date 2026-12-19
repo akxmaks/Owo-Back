@@ -91,6 +91,8 @@ owo-back/
 │   │   ├── App.tsx                     step machine: upload → mapping → audit → claim; later steps load on demand and are preloaded when idle, with a short transition between steps
 │   │   ├── useAuditFlow.ts             flow state: read file, unlock PDF, guess columns, run audit
 │   │   ├── FlowSteps.tsx               step bar: statement → columns → results → claim
+│   │   ├── BackButton.tsx              purple back button at the top left of every step after the first
+│   │   ├── useStepHistory.ts           steps in browser history: the phone back gesture and the back button go one step back; in-page anchors keep the step
 │   │   ├── SiteFooter.tsx              receipt, disclaimer, source code and CBN links, large shimmering wordmark
 │   │   ├── VisitReceipt.tsx            receipt for the visit: time on the page, fees banks earned meanwhile, charges checked, owed
 │   │   └── offline.ts                  registers the service worker, reports when the app works offline

@@ -119,5 +119,21 @@ export function useAuditFlow() {
     setStep('upload');
   }, []);
 
-  return { step, setStep, busy, error, statement, audit, locked, openFile, openSample, unlock, cancelUnlock, runCheck, restart };
+  const showStep = useCallback(
+    (target: Step): Step => {
+      if (target === 'mapping' && statement) {
+        setStep('mapping');
+        return 'mapping';
+      }
+      if ((target === 'audit' || target === 'claim') && audit) {
+        setStep(target);
+        return target;
+      }
+      restart();
+      return 'upload';
+    },
+    [statement, audit, restart],
+  );
+
+  return { step, setStep, showStep, busy, error, statement, audit, locked, openFile, openSample, unlock, cancelUnlock, runCheck, restart };
 }
