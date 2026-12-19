@@ -41,6 +41,7 @@ Owo Back never says a bank broke the law. It says "possible overcharge", "duplic
 
 - The home page counts what eight Nigerian banking groups earn in e-banking and card fees while you read it, at their 2026 pace.
 - Installable on a phone, works offline, and the PDF password never leaves the device.
+- Made for both screens. On a phone the main action stays under your thumb, columns are picked from a bottom sheet, the recap swipes like stories and the letter goes out through the share sheet. On a computer every step uses two columns with the preview or the letter always in view, and you can drop a statement anywhere on the page.
 
 ## How it works
 

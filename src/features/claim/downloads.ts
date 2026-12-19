@@ -21,3 +21,20 @@ export function mailtoLink(to: string, subject: string, body: string): string {
   const trimmedBody = body.length > limit ? `${body.slice(0, limit)}\n\n[The full letter is in the attached PDF.]` : body;
   return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(trimmedBody)}`;
 }
+
+export function canShareFiles(type: string): boolean {
+  return (
+    typeof navigator !== 'undefined' &&
+    typeof navigator.canShare === 'function' &&
+    navigator.canShare({ files: [new File([new Blob()], 'check', { type })] })
+  );
+}
+
+export async function shareOrDownload(blob: Blob, fileName: string, title: string): Promise<void> {
+  const file = new File([blob], fileName, { type: blob.type });
+  if (canShareFiles(blob.type) && navigator.canShare({ files: [file] })) {
+    await navigator.share({ files: [file], title }).catch(() => undefined);
+    return;
+  }
+  downloadBlob(blob, fileName);
+}

@@ -13,7 +13,6 @@ export function App() {
   const flow = useAuditFlow();
   const offlineReady = useOfflineReady();
   const showRestart = flow.step === 'audit' || flow.step === 'claim';
-  const width = flow.step === 'upload' ? 'max-w-6xl' : 'max-w-3xl';
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -21,8 +20,8 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="on-field bg-[linear-gradient(100deg,var(--color-field-deep),var(--color-field)_55%,var(--color-field-bright))]">
-        <div className={`mx-auto flex ${width} items-center justify-between px-5 py-4 sm:px-8`}>
+      <header className="on-field bg-[linear-gradient(100deg,var(--color-field-deep),var(--color-field)_55%,var(--color-field-bright))] pt-[env(safe-area-inset-top)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-[max(1.25rem,env(safe-area-inset-left))] py-4 sm:px-8">
           <Logo />
           {showRestart && (
             <button type="button" onClick={flow.restart} className="rounded-md text-sm font-medium text-mint underline-offset-4 hover:underline">
@@ -32,9 +31,9 @@ export function App() {
         </div>
       </header>
 
-      <div className={`mx-auto flex w-full ${width} flex-1 flex-col px-5 pb-12 pt-8 sm:px-8 sm:pt-12`}>
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-12 pt-8 sm:px-8 sm:pt-12">
         {flow.step !== 'upload' && (
-          <div className="mb-8 sm:mb-10">
+          <div className="mb-8 max-w-3xl sm:mb-10">
             <FlowSteps current={flow.step} />
           </div>
         )}

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { PHONE, useMediaQuery } from './useMediaQuery.ts';
 
 export interface ListboxOption {
   value: number | null;
@@ -11,6 +12,7 @@ export interface ListboxOption {
 type ListboxTone = 'picked' | 'missing' | 'optional';
 
 interface ListboxProps {
+  title: string;
   labelledBy: string;
   value: number | null;
   options: readonly ListboxOption[];
@@ -32,11 +34,12 @@ function Check() {
   );
 }
 
-export function Listbox({ labelledBy, value, options, tone, onChange }: ListboxProps) {
+export function Listbox({ title, labelledBy, value, options, tone, onChange }: ListboxProps) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const sheet = useMediaQuery(PHONE);
   const [open, setOpen] = useState(false);
   const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
   const [active, setActive] = useState(selectedIndex);
@@ -44,13 +47,18 @@ export function Listbox({ labelledBy, value, options, tone, onChange }: ListboxP
 
   useEffect(() => {
     if (!open) return;
-    list.current?.focus();
+    list.current?.focus({ preventScroll: true });
     const onPointer = (event: PointerEvent) => {
       if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
     };
     document.addEventListener('pointerdown', onPointer);
-    return () => document.removeEventListener('pointerdown', onPointer);
-  }, [open]);
+    const overflow = document.body.style.overflow;
+    if (sheet) document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.body.style.overflow = overflow;
+    };
+  }, [open, sheet]);
 
   useEffect(() => {
     if (open) list.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView({ block: 'nearest' });
@@ -61,10 +69,14 @@ export function Listbox({ labelledBy, value, options, tone, onChange }: ListboxP
     setOpen(true);
   };
 
+  const close = () => {
+    setOpen(false);
+    button.current?.focus({ preventScroll: true });
+  };
+
   const choose = (index: number) => {
     onChange(options[index]!.value);
-    setOpen(false);
-    button.current?.focus();
+    close();
   };
 
   const onButtonKey = (event: KeyboardEvent) => {
@@ -90,12 +102,50 @@ export function Listbox({ labelledBy, value, options, tone, onChange }: ListboxP
       choose(active);
     } else if (event.key === 'Escape') {
       event.preventDefault();
-      setOpen(false);
-      button.current?.focus();
+      close();
     } else if (event.key === 'Tab') {
       setOpen(false);
     }
   };
+
+  const optionList = (
+    <ul
+      ref={list}
+      role="listbox"
+      tabIndex={-1}
+      aria-labelledby={labelledBy}
+      aria-activedescendant={`${id}-option-${active}`}
+      onKeyDown={onListKey}
+      className={sheet ? 'max-h-[62dvh] overflow-auto px-2 pb-2 outline-none' : 'max-h-80 overflow-auto p-1.5 outline-none'}
+    >
+      {options.map((option, index) => {
+        const isSelected = option.value === value;
+        return (
+          <li
+            key={option.value ?? 'none'}
+            id={`${id}-option-${index}`}
+            data-index={index}
+            role="option"
+            aria-selected={isSelected}
+            onPointerEnter={(event) => event.pointerType === 'mouse' && setActive(index)}
+            onClick={() => choose(index)}
+            className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 ${sheet ? 'py-3.5' : 'py-2.5'} ${
+              index === active ? 'bg-flag-wash' : ''
+            }`}
+          >
+            <span className={isSelected ? 'text-flag' : 'invisible'}>
+              <Check />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className={`block truncate ${isSelected ? 'font-semibold text-flag' : 'font-medium text-ink'}`}>{option.label}</span>
+              {option.detail && <span className="block truncate text-sm text-ink-soft">{option.detail}</span>}
+            </span>
+            {option.badge && <span className="shrink-0 rounded-full bg-flag px-2 py-0.5 text-[0.7rem] font-semibold text-paper">{option.badge}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   return (
     <div ref={root} className="relative min-w-0">
@@ -107,7 +157,7 @@ export function Listbox({ labelledBy, value, options, tone, onChange }: ListboxP
         aria-labelledby={`${labelledBy} ${id}-value`}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onButtonKey}
-        className={`flex w-full min-w-0 items-center gap-3 rounded-lg border bg-paper py-2.5 pl-3.5 pr-3 text-left transition-shadow hover:shadow-[0_0_0_4px_var(--color-flag-wash)] ${TONE_CLASS[tone]} ${open ? 'shadow-[0_0_0_4px_var(--color-flag-wash)]' : ''}`}
+        className={`flex min-h-12 w-full min-w-0 items-center gap-3 rounded-lg border bg-paper py-2.5 pl-3.5 pr-3 text-left transition-shadow hover:shadow-[0_0_0_4px_var(--color-flag-wash)] ${TONE_CLASS[tone]} ${open ? 'shadow-[0_0_0_4px_var(--color-flag-wash)]' : ''}`}
       >
         <span id={`${id}-value`} className="min-w-0 flex-1">
           <span className="block truncate font-medium">{selected.label}</span>
@@ -122,47 +172,47 @@ export function Listbox({ labelledBy, value, options, tone, onChange }: ListboxP
       </button>
 
       <AnimatePresence>
-        {open && (
-          <motion.ul
-            ref={list}
-            role="listbox"
-            tabIndex={-1}
-            aria-labelledby={labelledBy}
-            aria-activedescendant={`${id}-option-${active}`}
-            onKeyDown={onListKey}
+        {open && sheet && (
+          <>
+            <motion.div
+              key="backdrop"
+              aria-hidden
+              onClick={close}
+              className="fixed inset-0 z-40 bg-ink/45"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            />
+            <motion.div
+              key="sheet"
+              className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl bg-paper pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-20px_40px_-20px_rgb(30_22_90/0.45)]"
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%', transition: { duration: 0.18, ease: 'easeIn' } }}
+              transition={{ type: 'spring', stiffness: 420, damping: 40 }}
+            >
+              <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-rule" />
+              <div className="flex items-center justify-between px-5 pb-2 pt-3">
+                <p className="text-lg font-bold">{title}</p>
+                <button type="button" onClick={close} className="min-h-10 rounded-full px-3 text-sm font-semibold text-flag">
+                  Done
+                </button>
+              </div>
+              {optionList}
+            </motion.div>
+          </>
+        )}
+        {open && !sheet && (
+          <motion.div
+            key="popover"
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14 }}
-            className="absolute inset-x-0 top-full z-30 mt-2 max-h-80 origin-top overflow-auto rounded-xl border border-rule bg-paper p-1.5 shadow-[0_18px_40px_-12px_rgb(30_22_90/0.35)] outline-none"
+            className="absolute inset-x-0 top-full z-30 mt-2 origin-top rounded-xl border border-rule bg-paper shadow-[0_18px_40px_-12px_rgb(30_22_90/0.35)]"
           >
-            {options.map((option, index) => {
-              const isSelected = option.value === value;
-              return (
-                <li
-                  key={option.value ?? 'none'}
-                  id={`${id}-option-${index}`}
-                  data-index={index}
-                  role="option"
-                  aria-selected={isSelected}
-                  onPointerEnter={() => setActive(index)}
-                  onClick={() => choose(index)}
-                  className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 ${index === active ? 'bg-flag-wash' : ''}`}
-                >
-                  <span className={`${isSelected ? 'text-flag' : 'invisible'}`}>
-                    <Check />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={`block truncate ${isSelected ? 'font-semibold text-flag' : 'font-medium text-ink'}`}>{option.label}</span>
-                    {option.detail && <span className="block truncate text-sm text-ink-soft">{option.detail}</span>}
-                  </span>
-                  {option.badge && (
-                    <span className="shrink-0 rounded-full bg-flag px-2 py-0.5 text-[0.7rem] font-semibold text-paper">{option.badge}</span>
-                  )}
-                </li>
-              );
-            })}
-          </motion.ul>
+            {optionList}
+          </motion.div>
         )}
       </AnimatePresence>
     </div>

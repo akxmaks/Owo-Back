@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import type { StatementState } from '../../app/useAuditFlow.ts';
-import { formatLongDate } from '../../domain/dates.ts';
-import { formatNaira } from '../../domain/money.ts';
 import type { AccountType } from '../../domain/transaction.ts';
 import type { ColumnMapping } from '../../parsing/columns/guessColumns.ts';
 import { normalize } from '../../parsing/normalize.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Listbox, type ListboxOption } from '../../ui/Listbox.tsx';
 import { Paper } from '../../ui/Paper.tsx';
+import { StickyBar } from '../../ui/StickyBar.tsx';
+import { MappingPreview } from './MappingPreview.tsx';
 
 type Field = 'date' | 'narration' | 'debit' | 'credit' | 'amount' | 'direction' | 'balance';
 type AmountMode = 'split' | 'single';
@@ -52,10 +52,6 @@ function mappingFrom(picks: Picks, mode: AmountMode, base: ColumnMapping | null)
   return { date, narration, debit, credit, amount, direction, balance: picks.balance, dateOrder: base?.dateOrder ?? 'dmy' };
 }
 
-function shortDate(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' });
-}
-
 interface MappingScreenProps {
   statement: StatementState;
   error: string | null;
@@ -95,125 +91,115 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
   const preview = useMemo(() => (mapping ? normalize(table, guess.headerRow, mapping).transactions : []), [mapping, table, guess]);
   const fields: Field[] = ['date', 'narration', ...(mode === 'split' ? (['debit', 'credit'] as const) : (['amount', 'direction'] as const)), 'balance'];
   const ready = mapping !== null && preview.length > 0;
+  const confirm = () => mapping && onConfirm(mapping, accountType);
 
   return (
-    <div>
-      <h1 className="text-[clamp(2rem,7vw,3rem)] font-extrabold leading-none tracking-[-0.03em] text-ink">Check the columns</h1>
-      <p className="mt-4 max-w-[56ch] break-words leading-relaxed text-ink-soft">
-        We read <span className="font-semibold text-ink">{statement.fileName}</span>. If a column below is wrong, pick the right one.
-      </p>
-
-      <Paper className="mt-8">
-        <div className="flex flex-wrap gap-2 border-b border-rule px-5 py-4 sm:px-6">
-          {(
-            [
-              ['split', 'Money out and money in'],
-              ['single', 'One amount column'],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={mode === value}
-              onClick={() => setMode(value)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                mode === value ? 'bg-flag text-paper' : 'text-ink-soft ring-1 ring-rule hover:text-ink'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <ul>
-          {fields.map((field) => {
-            const { label, hint, optional } = FIELD_LABELS[field];
-            const picked = picks[field];
-            return (
-              <li key={field} className="grid gap-2 border-b border-rule px-5 py-4 last:border-0 sm:grid-cols-[11rem_1fr] sm:items-center sm:gap-6 sm:px-6">
-                <span className="block">
-                  <span id={`column-${field}-label`} className="block font-semibold">
-                    {label}
-                  </span>
-                  <span className="block text-sm text-ink-soft">{hint}</span>
-                </span>
-                <Listbox
-                  labelledBy={`column-${field}-label`}
-                  value={picked}
-                  options={optionsFor(field)}
-                  tone={picked !== null ? 'picked' : optional ? 'optional' : 'missing'}
-                  onChange={(value) => setPicks((current) => ({ ...current, [field]: value }))}
-                />
-              </li>
-            );
-          })}
-        </ul>
-      </Paper>
-
-      <Paper className="mt-6 overflow-hidden" aria-live="polite">
-        <div className="border-b border-rule bg-paper-shade px-5 py-4 sm:px-6">
-          {ready ? (
-            <>
-              <p className="font-semibold">
-                {preview.length.toLocaleString('en-NG')} transactions found
-              </p>
-              <p className="text-sm text-ink-soft">
-                {formatLongDate(preview[0]!.date)} to {formatLongDate(preview[preview.length - 1]!.date)}
-              </p>
-            </>
-          ) : (
-            <p className="font-semibold text-stamp">
-              {mapping ? 'No transactions found with these columns.' : 'Pick a date, a description and the money columns.'}
-            </p>
-          )}
-        </div>
-        {ready && (
-          <ol className="tabular">
-            {preview.slice(0, 4).map((row) => (
-              <li key={row.id} className="flex items-center gap-3 border-b border-rule px-5 py-3 text-sm last:border-0 sm:px-6">
-                <span className="w-12 shrink-0 text-ink-soft">{shortDate(row.date)}</span>
-                <span className="min-w-0 flex-1 truncate">{row.narration}</span>
-                <span className={`shrink-0 font-semibold ${row.credit > 0 ? 'text-flag' : 'text-ink'}`}>
-                  {row.credit > 0 ? `+${formatNaira(row.credit)}` : `−${formatNaira(row.debit)}`}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Paper>
-
-      <fieldset className="mt-8">
-        <legend className="font-semibold text-ink">Account type</legend>
-        <p className="mt-1 text-sm text-ink-soft">Some CBN rules are different for savings and current accounts.</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {ACCOUNT_TYPES.map(({ value, label }) => (
-            <label
-              key={value}
-              className={`cursor-pointer rounded-full px-5 py-2.5 font-medium ring-1 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-flag ${
-                accountType === value ? 'bg-flag text-paper ring-flag' : 'bg-paper text-ink ring-rule hover:ring-ink-soft'
-              }`}
-            >
-              <input type="radio" name="accountType" value={value} checked={accountType === value} onChange={() => setAccountType(value)} className="sr-only" />
-              {label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      {error && (
-        <p role="alert" className="mt-6 rounded-lg bg-stamp-wash px-4 py-3 text-sm font-medium text-stamp">
-          {error}
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start lg:gap-10">
+      <div className="min-w-0">
+        <h1 className="text-[clamp(2rem,7vw,3rem)] font-extrabold leading-none tracking-[-0.03em] text-ink">Check the columns</h1>
+        <p className="mt-4 max-w-[56ch] break-words leading-relaxed text-ink-soft">
+          We read <span className="font-semibold text-ink">{statement.fileName}</span>. If a column below is wrong, pick the right one.
         </p>
-      )}
 
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button disabled={!ready} onClick={() => mapping && onConfirm(mapping, accountType)}>
+        <Paper className="mt-8">
+          <div className="flex flex-wrap gap-2 border-b border-rule px-5 py-4 sm:px-6">
+            {(
+              [
+                ['split', 'Money out and money in'],
+                ['single', 'One amount column'],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={mode === value}
+                onClick={() => setMode(value)}
+                className={`min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${
+                  mode === value ? 'bg-flag text-paper' : 'text-ink-soft ring-1 ring-rule hover:text-ink'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <ul>
+            {fields.map((field) => {
+              const { label, hint, optional } = FIELD_LABELS[field];
+              const picked = picks[field];
+              return (
+                <li key={field} className="grid gap-2 border-b border-rule px-5 py-4 last:border-0 sm:grid-cols-[11rem_1fr] sm:items-center sm:gap-6 sm:px-6">
+                  <span className="block">
+                    <span id={`column-${field}-label`} className="block font-semibold">
+                      {label}
+                    </span>
+                    <span className="block text-sm text-ink-soft">{hint}</span>
+                  </span>
+                  <Listbox
+                    title={label}
+                    labelledBy={`column-${field}-label`}
+                    value={picked}
+                    options={optionsFor(field)}
+                    tone={picked !== null ? 'picked' : optional ? 'optional' : 'missing'}
+                    onChange={(value) => setPicks((current) => ({ ...current, [field]: value }))}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </Paper>
+
+        <fieldset className="mt-8">
+          <legend className="font-semibold text-ink">Account type</legend>
+          <p className="mt-1 text-sm text-ink-soft">Some CBN rules are different for savings and current accounts.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {ACCOUNT_TYPES.map(({ value, label }) => (
+              <label
+                key={value}
+                className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-5 font-medium ring-1 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-flag ${
+                  accountType === value ? 'bg-flag text-paper ring-flag' : 'bg-paper text-ink ring-rule hover:ring-ink-soft'
+                }`}
+              >
+                <input type="radio" name="accountType" value={value} checked={accountType === value} onChange={() => setAccountType(value)} className="sr-only" />
+                {label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        {error && (
+          <p role="alert" className="mt-6 rounded-lg bg-stamp-wash px-4 py-3 text-sm font-medium text-stamp">
+            {error}
+          </p>
+        )}
+      </div>
+
+      <aside className="min-w-0 lg:sticky lg:top-6">
+        <MappingPreview hasMapping={mapping !== null} preview={preview} />
+        <div className="mt-6 hidden flex-col gap-3 lg:flex">
+          <Button disabled={!ready} onClick={confirm}>
+            Check my charges
+          </Button>
+          <Button tone="outline" onClick={onBack}>
+            Choose another file
+          </Button>
+        </div>
+        <div className="mt-6 lg:hidden">
+          <Button tone="outline" onClick={onBack}>
+            Choose another file
+          </Button>
+        </div>
+      </aside>
+
+      <StickyBar>
+        <p className="min-w-0 flex-1 text-sm leading-tight">
+          <span className="block font-semibold">{ready ? `${preview.length.toLocaleString('en-NG')} transactions` : 'Columns missing'}</span>
+          <span className="block text-ink-soft">{ready ? 'ready to check' : 'pick them above'}</span>
+        </p>
+        <Button disabled={!ready} onClick={confirm}>
           Check my charges
         </Button>
-        <Button tone="outline" onClick={onBack}>
-          Choose another file
-        </Button>
-      </div>
+      </StickyBar>
     </div>
   );
 }

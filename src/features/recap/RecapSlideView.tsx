@@ -44,7 +44,7 @@ export function NairaMark({ className = '' }: { className?: string }) {
 export function RecapSlideView({ slide, children }: { slide: Slide; children?: ReactNode }) {
   const stamped = slide.final && slide.value.kind === 'money';
   return (
-    <div className="relative flex h-full flex-col justify-center px-[8cqw] pb-[10cqw] pt-[22cqw]">
+    <div className="relative flex h-full flex-col justify-center px-[8cqw] pb-[max(10cqw,env(safe-area-inset-bottom))] pt-[22cqw]">
       {slide.tone !== 'paper' && <NairaMark className="pointer-events-none absolute -right-[22cqw] -top-[6cqw] w-[100cqw] opacity-[0.07]" />}
       <p className="relative text-[5cqw] font-semibold leading-snug opacity-80">{slide.kicker}</p>
       <div className="relative mt-[3cqw]">

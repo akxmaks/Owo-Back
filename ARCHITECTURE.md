@@ -146,22 +146,26 @@ owo-back/
 │   │   │   ├── RuleBook.tsx            every check with its rule and a link to the CBN section
 │   │   │   └── UploadFaq.tsx           short questions and answers
 │   │   ├── mapping/
-│   │   │   └── MappingScreen.tsx       one picker per field (sample values, suggested column), live preview, account type
+│   │   │   ├── MappingScreen.tsx       one picker per field (sample values, suggested column), account type
+│   │   │   └── MappingPreview.tsx      live preview of the parsed rows, sticky beside the pickers on desktop
 │   │   ├── audit/
-│   │   │   ├── AuditScreen.tsx         result: owed amount, refunds already made, chart, findings
+│   │   │   ├── AuditScreen.tsx         layout: summary beside the scan or recap, chart, findings, phone action bar
+│   │   │   ├── AuditSummary.tsx        owed amount, stamp, refunds already made, main actions
 │   │   │   ├── StatementScan.tsx       the statement ticking past, overcharges get stamped
 │   │   │   ├── OwedCounter.tsx         animated "your bank may owe you ₦X"
 │   │   │   ├── ChargesByMonth.tsx      stacked monthly bars, May 2026 guide marker, tooltip, table view
 │   │   │   ├── FindingGroupView.tsx    one group of findings with rule citation and cases
 │   │   │   └── summarize.ts            groups findings, marks rows, monthly bars
 │   │   ├── claim/
+│   │   │   ├── LetterPanel.tsx         letter preview with copy, sticky on desktop
 │   │   │   ├── ClaimScreen.tsx         three steps: bank → 30 days → CBN
 │   │   │   ├── letterPdf.ts            complaint letter as PDF (jsPDF, loaded on demand)
 │   │   │   └── downloads.ts            file downloads and mailto links
 │   │   ├── recap/
 │   │   │   ├── recapSlides.ts          slide content from a Recap
 │   │   │   ├── RecapSlideView.tsx      one full-screen slide
-│   │   │   ├── RecapStory.tsx          stories player: progress, tap and keys, auto-advance
+│   │   │   ├── RecapStory.tsx          stories player: progress, tap, swipe, hold to pause, keys
+│   │   │   ├── useStoryGestures.ts     tap, swipe and hold on the story
 │   │   │   ├── RecapShareImage.tsx     9:16 image, shared or saved
 │   │   │   └── RecapTeaser.tsx         entry card on the results screen
 │   │   └── share/
@@ -172,7 +176,9 @@ owo-back/
 │       ├── Paper.tsx                   white card
 │       ├── Stamp.tsx                   rubber-stamp label with ink texture
 │       ├── CountUp.tsx                 number that counts up once
-│       ├── Listbox.tsx                 accessible custom select: keyboard, outside click, details and badges
+│       ├── Listbox.tsx                 accessible custom select: popover on desktop, bottom sheet on phones
+│       ├── StickyBar.tsx               phone-only action bar pinned above the home indicator
+│       ├── useMediaQuery.ts            phone, desktop and touch queries
 │       └── Logo.tsx
 └── tests/
     ├── domain/                         rules, audit, money, classify, linkFees, reversals, claim, recap, facts

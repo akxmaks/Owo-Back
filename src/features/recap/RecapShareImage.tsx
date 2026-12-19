@@ -3,7 +3,7 @@ import { forwardRef, useCallback, useRef, useState } from 'react';
 import { formatNaira } from '../../domain/money.ts';
 import type { Recap } from '../../domain/recap/buildRecap.ts';
 import { Stamp } from '../../ui/Stamp.tsx';
-import { downloadBlob } from '../claim/downloads.ts';
+import { canShareFiles, shareOrDownload } from '../claim/downloads.ts';
 import { recapTitle } from './recapSlides.ts';
 
 const FILE_NAME = 'owo-back-recap.png';
@@ -60,26 +60,18 @@ const Face = forwardRef<HTMLDivElement, { recap: Recap }>(function Face({ recap 
 export function useRecapImage(recap: Recap) {
   const face = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
-  const canShareFiles =
-    typeof navigator !== 'undefined' &&
-    typeof navigator.canShare === 'function' &&
-    navigator.canShare({ files: [new File([new Blob()], FILE_NAME, { type: 'image/png' })] });
+  const sharable = canShareFiles('image/png');
 
   const share = useCallback(async () => {
     if (!face.current) return;
     setBusy(true);
     try {
       const blob = await (await fetch(await toPng(face.current, { pixelRatio: 3, cacheBust: true }))).blob();
-      const file = new File([blob], FILE_NAME, { type: 'image/png' });
-      if (canShareFiles) {
-        await navigator.share({ files: [file] }).catch(() => undefined);
-      } else {
-        downloadBlob(blob, FILE_NAME);
-      }
+      await shareOrDownload(blob, FILE_NAME, 'My bank charges recap');
     } finally {
       setBusy(false);
     }
-  }, [canShareFiles]);
+  }, []);
 
   const image = (
     <div aria-hidden className="pointer-events-none fixed -left-[10000px] top-0">
@@ -87,5 +79,5 @@ export function useRecapImage(recap: Recap) {
     </div>
   );
 
-  return { image, share, busy, label: canShareFiles ? 'Share image' : 'Save image' };
+  return { image, share, busy, label: sharable ? 'Share image' : 'Save image' };
 }

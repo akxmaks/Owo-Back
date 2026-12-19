@@ -1,6 +1,7 @@
-import { useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../ui/Button.tsx';
 import { Paper } from '../../ui/Paper.tsx';
+import { TOUCH, useMediaQuery } from '../../ui/useMediaQuery.ts';
 import { FeeTicker } from './FeeTicker.tsx';
 import { HeroStatement } from './HeroStatement.tsx';
 import { RuleBook } from './RuleBook.tsx';
@@ -29,14 +30,45 @@ const ACCEPTED =
 
 export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSample, onUnlock, onCancelUnlock }: UploadScreenProps) {
   const input = useRef<HTMLInputElement>(null);
+  const touch = useMediaQuery(TOUCH);
   const [dragging, setDragging] = useState(false);
 
-  const drop = (event: DragEvent) => {
-    event.preventDefault();
-    setDragging(false);
-    const file = event.dataTransfer.files[0];
-    if (file) onFile(file);
-  };
+  useEffect(() => {
+    if (locked) return;
+    let depth = 0;
+    const hasFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types ?? []).includes('Files');
+    const enter = (event: DragEvent) => {
+      if (!hasFiles(event)) return;
+      depth += 1;
+      setDragging(true);
+    };
+    const over = (event: DragEvent) => {
+      if (hasFiles(event)) event.preventDefault();
+    };
+    const leave = (event: DragEvent) => {
+      if (!hasFiles(event)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    };
+    const drop = (event: DragEvent) => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      depth = 0;
+      setDragging(false);
+      const file = event.dataTransfer?.files[0];
+      if (file) onFile(file);
+    };
+    window.addEventListener('dragenter', enter);
+    window.addEventListener('dragover', over);
+    window.addEventListener('dragleave', leave);
+    window.addEventListener('drop', drop);
+    return () => {
+      window.removeEventListener('dragenter', enter);
+      window.removeEventListener('dragover', over);
+      window.removeEventListener('dragleave', leave);
+      window.removeEventListener('drop', drop);
+    };
+  }, [locked, onFile]);
 
   return (
     <div className="space-y-20">
@@ -59,19 +91,15 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
               <UnlockForm locked={locked} busy={busy} onUnlock={onUnlock} onCancel={onCancelUnlock} />
             ) : (
               <div
-                onDragOver={(event) => {
-                  event.preventDefault();
-                  setDragging(true);
-                }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={drop}
                 className={`flex flex-col items-start gap-5 rounded-lg border-2 border-dashed px-5 py-8 transition-colors sm:px-8 sm:py-10 ${
                   dragging ? 'border-flag bg-flag-wash' : 'border-rule'
                 }`}
               >
                 <div>
-                  <p className="text-2xl font-bold leading-tight tracking-[-0.01em]">Drop your statement here</p>
-                  <p className="mt-1 text-ink-soft">PDF, Excel or CSV from any Nigerian bank.</p>
+                  <p className="text-2xl font-bold leading-tight tracking-[-0.01em]">{touch ? 'Add your statement' : 'Drop your statement here'}</p>
+                  <p className="mt-1 text-ink-soft">
+                    {touch ? 'PDF, Excel or CSV from your bank app or email.' : 'Anywhere on this page. PDF, Excel or CSV from any Nigerian bank.'}
+                  </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <Button disabled={busy} onClick={() => input.current?.click()}>
@@ -115,6 +143,15 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
 
         <HeroStatement />
       </section>
+
+      {dragging && (
+        <div aria-hidden style={{ margin: 0 }} className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-field/30 p-6 backdrop-blur-[2px]">
+          <div className="rounded-2xl border-2 border-dashed border-flag bg-paper px-10 py-8 text-center paper-shadow">
+            <p className="text-2xl font-bold">Drop your statement</p>
+            <p className="mt-1 text-ink-soft">PDF, Excel or CSV. It stays on this device.</p>
+          </div>
+        </div>
+      )}
 
       <section aria-label="How it works">
         <p className="max-w-[62ch] border-l-4 border-flag pl-4 leading-relaxed text-ink-soft">
