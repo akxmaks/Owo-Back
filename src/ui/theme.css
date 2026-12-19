@@ -120,6 +120,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -227,7 +228,11 @@
 
   @media (prefers-reduced-motion: reduce) {
     .sheet :is(.draw-x, .draw-y, .pop, .arrive, .fade) {
-      animation: none !important;
+      animation-duration: var(--d, 520ms) !important;
+    }
+
+    .sheet :is(.pop, .arrive) {
+      animation-name: sheet-fade;
     }
   }
 

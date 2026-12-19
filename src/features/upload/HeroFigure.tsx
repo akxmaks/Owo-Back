@@ -37,22 +37,22 @@ const PULSE_MS = 3800;
 type Stage = 0 | 1 | 2 | 3 | 4 | 5;
 
 function useRun(trigger: RefObject<HTMLElement | null>) {
-  const reduceMotion = useReducedMotion() === true;
+  const calm = useReducedMotion() === true;
   const inView = useInView(trigger, { once: true, amount: 0.35 });
   const visible = useInView(trigger, { amount: 0.2 });
-  const [stage, setStage] = useState<Stage>(reduceMotion ? 5 : 0);
-  const [checked, setChecked] = useState(reduceMotion ? ROWS.length : 0);
+  const [stage, setStage] = useState<Stage>(0);
+  const [checked, setChecked] = useState(0);
   const [round, setRound] = useState(0);
   const [pulse, setPulse] = useState(0);
 
   useEffect(() => {
-    if (reduceMotion || !inView || stage >= 4) return;
+    if (!inView || stage >= 4) return;
     const timer = window.setTimeout(() => setStage((stage + 1) as Stage), STAGE_MS[stage] ?? 0);
     return () => window.clearTimeout(timer);
-  }, [stage, inView, reduceMotion]);
+  }, [stage, inView]);
 
   useEffect(() => {
-    if (reduceMotion || stage !== 4) return;
+    if (stage !== 4) return;
     if (checked >= ROWS.length) {
       const timer = window.setTimeout(() => setStage(5), 500);
       return () => window.clearTimeout(timer);
@@ -61,13 +61,13 @@ function useRun(trigger: RefObject<HTMLElement | null>) {
     const wait = checked === 0 ? FIRST_ROW_MS : previous?.mark ? MARK_MS : ROW_MS;
     const timer = window.setTimeout(() => setChecked((count) => count + 1), wait);
     return () => window.clearTimeout(timer);
-  }, [stage, checked, reduceMotion]);
+  }, [stage, checked]);
 
   useEffect(() => {
-    if (reduceMotion || stage !== 5 || !visible) return;
+    if (calm || stage !== 5 || !visible) return;
     const timer = window.setInterval(() => setPulse((value) => value + 1), PULSE_MS);
     return () => window.clearInterval(timer);
-  }, [stage, visible, reduceMotion]);
+  }, [stage, visible, calm]);
 
   return {
     stage,
@@ -400,7 +400,7 @@ function WireLayer({ wires, stage, round, pulse }: { wires: Wires; stage: Stage;
               fill="none"
               stroke="var(--color-flag)"
               strokeWidth={1.5}
-              initial={reduceMotion ? false : { pathLength: 0 }}
+              initial={{ pathLength: 0 }}
               animate={{ pathLength: 1 }}
               transition={{ duration: WIRE_DRAW[index], ease: [0.45, 0, 0.25, 1] }}
             />
@@ -606,7 +606,7 @@ function PhoneWire({
           key={round}
           aria-hidden
           className="absolute inset-y-0 left-1/2 w-px origin-top bg-flag"
-          initial={reduceMotion ? false : { scaleY: 0 }}
+          initial={{ scaleY: 0 }}
           animate={{ scaleY: 1 }}
           transition={{ duration: 0.55, ease: [0.45, 0, 0.25, 1] }}
         />
@@ -642,7 +642,6 @@ function PhoneWire({
 export function HeroFigure() {
   const root = useRef<HTMLElement>(null);
   const { stage, checked, round, pulse, replay } = useRun(root);
-  const reduceMotion = useReducedMotion();
 
   return (
     <figure ref={root} aria-label="Figure 1: a statement checked on your phone, charge by charge" className="relative">
@@ -652,7 +651,7 @@ export function HeroFigure() {
         <button
           type="button"
           onClick={replay}
-          disabled={stage !== 5 || reduceMotion === true}
+          disabled={stage !== 5}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-flag disabled:opacity-40"
         >
           <svg aria-hidden viewBox="0 0 16 16" className="size-3.5">
