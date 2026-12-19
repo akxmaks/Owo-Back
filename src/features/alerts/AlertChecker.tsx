@@ -4,7 +4,7 @@ import { formatLongDate, todayIso } from '../../domain/dates.ts';
 import { formatNaira } from '../../domain/money.ts';
 import { parseAlerts } from '../../parsing/alerts/parseAlerts.ts';
 import { Button } from '../../ui/Button.tsx';
-import { Paper } from '../../ui/Paper.tsx';
+import { SheetHeader } from '../../ui/SheetHeader.tsx';
 import { Stamp } from '../../ui/Stamp.tsx';
 import { judgeAlerts, type AlertJudgement, type AlertVerdict, type VerdictTone } from './judgeAlerts.ts';
 import { ALERT_PLACEHOLDER, SAMPLE_ALERTS } from './sampleAlerts.ts';
@@ -32,7 +32,7 @@ function VerdictRow({ verdict }: { verdict: AlertVerdict }) {
           {verdict.label}
         </p>
         {verdict.amountKobo > 0 && (
-          <p className={`tabular text-right font-semibold ${amountClass}`}>
+          <p className={`mono text-right text-[0.95rem] ${amountClass}`}>
             {verdict.isDebit ? '−' : '+'}
             {formatNaira(verdict.amountKobo)}
           </p>
@@ -46,7 +46,7 @@ function VerdictRow({ verdict }: { verdict: AlertVerdict }) {
         )}
       </div>
       <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm leading-relaxed">
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${TONE_CHIP[verdict.tone]}`}>{verdict.headline}</span>
+        <span className={`rounded-[2px] px-2 py-0.5 text-xs font-semibold ${TONE_CHIP[verdict.tone]}`}>{verdict.headline}</span>
         <span>{verdict.detail}</span>
       </p>
       {verdict.source && (
@@ -67,7 +67,7 @@ function Summary({ judgement }: { judgement: AlertJudgement }) {
     <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule px-5 py-5 sm:px-6">
       <div>
         <p className="text-sm font-medium text-ink-soft">{owes ? 'Your bank may owe you' : 'In these alerts'}</p>
-        <p className={`tabular text-[2.4rem] font-extrabold leading-none tracking-[-0.03em] ${owes ? 'text-stamp' : 'text-ink'}`}>
+        <p className={`mono text-[2.2rem] font-medium leading-none tracking-[-0.02em] ${owes ? 'text-stamp' : 'text-ink'}`}>
           {owes ? formatNaira(judgement.owedKobo) : 'Nothing wrong'}
         </p>
         <p className="mt-2 text-sm text-ink-soft">
@@ -104,17 +104,18 @@ export function AlertChecker({ onCheckStatement }: AlertCheckerProps) {
   const stale = judgement !== null && text !== checkedText;
 
   return (
-    <section id="alerts" aria-labelledby="alerts-title" className="scroll-mt-6">
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-14">
-        <div className="min-w-0 lg:sticky lg:top-6">
-          <h2 id="alerts-title" className="text-[clamp(1.6rem,4vw,2.2rem)] font-extrabold leading-tight tracking-[-0.02em]">
+    <section id="alerts" aria-labelledby="alerts-title" className="scroll-mt-20">
+      <SheetHeader label="Debit alerts" sheet={5} total={6} />
+      <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-14">
+        <div className="min-w-0 lg:sticky lg:top-20">
+          <h2 id="alerts-title" className="text-[clamp(1.75rem,3.6vw,2.6rem)] leading-[1.12] tracking-[-0.02em]">
             Only have a debit alert?
           </h2>
           <p className="mt-2 max-w-[58ch] leading-relaxed text-ink-soft">
-            Paste one or more SMS or email alerts from your bank. Each charge is checked against the rule of its day, right
-            here. Add the alert for the transfer too, so the fee can be checked against the amount sent.
+            Paste one or more SMS or email alerts from your bank. Each charge is checked against the rule of its day, right here. Add the
+            alert for the transfer too, so the fee can be checked against the amount sent.
           </p>
-          <Paper className="mt-6 p-3 sm:p-4">
+          <div className="mt-6 border border-line bg-paper p-3 sm:p-4">
             <label htmlFor="alert-text" className="sr-only">
               Bank alerts
             </label>
@@ -127,7 +128,7 @@ export function AlertChecker({ onCheckStatement }: AlertCheckerProps) {
               spellCheck={false}
               autoCapitalize="off"
               autoCorrect="off"
-              className="block w-full resize-y rounded-lg border-2 border-dashed border-rule bg-paper px-4 py-3 font-mono text-[0.85rem] leading-relaxed text-ink placeholder:text-context focus:border-flag focus:outline-none"
+              className="mono block w-full resize-y border border-rule bg-paper-shade px-4 py-3 text-[0.85rem] leading-relaxed text-ink placeholder:text-context focus:border-flag focus:outline-none"
             />
             <div className="mt-3 flex flex-wrap gap-3">
               <Button disabled={text.trim() === ''} onClick={() => check(text)}>
@@ -156,7 +157,7 @@ export function AlertChecker({ onCheckStatement }: AlertCheckerProps) {
               )}
             </div>
             <p className="mx-1 mt-3 text-sm text-ink-soft">The alerts are read on this device. Nothing is sent anywhere.</p>
-          </Paper>
+          </div>
         </div>
 
         <div ref={results} className="min-w-0 scroll-mt-6">
@@ -169,7 +170,13 @@ export function AlertChecker({ onCheckStatement }: AlertCheckerProps) {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.25 }}
               >
-                <Paper as="div" aria-live="polite">
+                <div aria-live="polite" className="border border-line bg-paper">
+                  <div className="flex items-center justify-between gap-3 border-b border-rule bg-paper-shade px-5 py-2.5 sm:px-6">
+                    <span className="label-mono text-ink-soft">Owo Back · alert check</span>
+                    <span className="mono text-[0.72rem] text-ink-soft">
+                      {judgement.verdicts.length} {judgement.verdicts.length === 1 ? 'alert' : 'alerts'}
+                    </span>
+                  </div>
                   <Summary judgement={judgement} />
                   <ol className="divide-y divide-rule">
                     {judgement.verdicts.map((verdict) => (
@@ -182,15 +189,14 @@ export function AlertChecker({ onCheckStatement }: AlertCheckerProps) {
                       Check a statement
                     </Button>
                   </div>
-                </Paper>
+                </div>
               </motion.div>
             ) : (
               <motion.div key="empty" initial={false} exit={{ opacity: 0 }} className="hidden lg:block">
-                <div className="rounded-xl border-2 border-dashed border-rule px-6 py-10 text-ink-soft">
+                <div className="border border-dashed border-line px-6 py-10 text-ink-soft">
                   <p className="font-semibold text-ink">Each alert gets a verdict</p>
                   <p className="mt-1 text-sm leading-relaxed">
-                    Charges that break a rule are stamped, with the CBN section they break. Paste alerts on the left or try
-                    the sample.
+                    Charges that break a rule are stamped, with the CBN section they break. Paste alerts on the left or try the sample.
                   </p>
                 </div>
               </motion.div>

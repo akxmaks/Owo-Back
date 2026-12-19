@@ -12,12 +12,12 @@ function appUrl(): string {
 const CardFace = forwardRef<HTMLDivElement, { owedKobo: Kobo }>(function CardFace({ owedKobo }, ref) {
   return (
     <div ref={ref} className="@container w-full">
-      <div className="relative flex aspect-[1200/630] w-full flex-col justify-between overflow-hidden field-glow p-[5cqw]">
-        <span className="text-[2.6cqw] font-extrabold text-paper">Owo Back</span>
-        <div className="w-[80cqw] rounded-[1.4cqw] bg-paper px-[4cqw] py-[3cqw] paper-shadow">
+      <div className="relative flex aspect-[1200/630] w-full flex-col justify-between overflow-hidden blueprint-field p-[5cqw]">
+        <span className="text-[2.6cqw] font-semibold text-paper">Owo Back</span>
+        <div className="w-[80cqw] rounded-[0.5cqw] bg-paper px-[4cqw] py-[3cqw]">
           <p className="text-[2.4cqw] text-ink-soft">My bank may owe me</p>
           <div className="mt-[0.6cqw] flex items-end gap-x-[3cqw]">
-            <span className="tabular text-[8.4cqw] font-extrabold leading-none tracking-[-0.04em] text-stamp">
+            <span className="mono text-[7.6cqw] font-medium leading-none tracking-[-0.05em] text-stamp">
               {formatNaira(owedKobo, { whole: true })}
             </span>
             <span className="mb-[1cqw] text-[3cqw]">
@@ -52,7 +52,7 @@ export function ShareCard({ owedKobo }: { owedKobo: Kobo }) {
 
   return (
     <div>
-      <div className="overflow-hidden rounded-xl ring-1 ring-rule">
+      <div className="overflow-hidden rounded-[3px] ring-1 ring-line">
         <CardFace ref={face} owedKobo={owedKobo} />
       </div>
       <p className="mt-3 text-sm text-ink-soft">The image shows only the amount. No names, banks or account numbers.</p>
@@ -60,7 +60,12 @@ export function ShareCard({ owedKobo }: { owedKobo: Kobo }) {
         <Button tone="quiet" disabled={saving} onClick={saveImage}>
           {saving ? 'Saving image…' : 'Save image'}
         </Button>
-        <a href={postUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center rounded-full bg-ink px-6 font-semibold text-paper hover:bg-ink-soft">
+        <a
+          href={postUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-12 items-center rounded-[3px] bg-ink px-6 font-semibold text-paper hover:bg-ink-soft"
+        >
           Post on X
         </a>
       </div>

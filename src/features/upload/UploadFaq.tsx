@@ -1,4 +1,4 @@
-import { Paper } from '../../ui/Paper.tsx';
+import { SheetHeader } from '../../ui/SheetHeader.tsx';
 
 const QUESTIONS: readonly { question: string; answer: string }[] = [
   {
@@ -30,25 +30,29 @@ const QUESTIONS: readonly { question: string; answer: string }[] = [
 
 export function UploadFaq() {
   return (
-    <section aria-labelledby="faq-title">
-      <h2 id="faq-title" className="text-[clamp(1.6rem,4vw,2.2rem)] font-extrabold leading-tight tracking-[-0.02em]">
+    <section aria-labelledby="faq-title" className="scroll-mt-20">
+      <SheetHeader label="Questions" />
+      <h2 id="faq-title" className="sr-only">
         Questions
       </h2>
-      <Paper className="mt-6">
+      <div className="mt-6 border-t border-line">
         {QUESTIONS.map((item) => (
-          <details key={item.question} className="group border-b border-rule last:border-0">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold sm:px-6 [&::-webkit-details-marker]:hidden">
+          <details key={item.question} className="group border-b border-rule">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-medium [&::-webkit-details-marker]:hidden">
               {item.question}
-              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-flag-wash text-flag transition-transform group-open:rotate-45" aria-hidden>
-                <svg viewBox="0 0 16 16" className="size-3.5">
-                  <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <span
+                className="grid size-6 shrink-0 place-items-center border border-line text-ink transition-transform group-open:rotate-45"
+                aria-hidden
+              >
+                <svg viewBox="0 0 16 16" className="size-3">
+                  <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.6" />
                 </svg>
               </span>
             </summary>
-            <p className="max-w-[64ch] px-5 pb-5 leading-relaxed text-ink-soft sm:px-6">{item.answer}</p>
+            <p className="max-w-[68ch] pb-5 leading-relaxed text-ink-soft">{item.answer}</p>
           </details>
         ))}
-      </Paper>
+      </div>
     </section>
   );
 }

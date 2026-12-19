@@ -24,14 +24,14 @@ const Face = forwardRef<HTMLDivElement, { recap: Recap }>(function Face({ recap 
   ];
 
   return (
-    <div ref={ref} className="@container relative flex h-[640px] w-[360px] flex-col overflow-hidden field-glow p-[8cqw] text-paper">
-      <span className="text-[5cqw] font-extrabold">Owo Back</span>
-      <p className="mt-[8cqw] text-[9.5cqw] font-extrabold leading-[1.02] tracking-[-0.02em]">{recapTitle(recap).replace(/^Your/, 'My')}</p>
+    <div ref={ref} className="@container relative flex h-[640px] w-[360px] flex-col overflow-hidden blueprint-field p-[8cqw] text-paper">
+      <span className="text-[5cqw] font-bold">Owo Back</span>
+      <p className="mt-[8cqw] text-[9.5cqw] font-bold leading-[1.02] tracking-[-0.02em]">{recapTitle(recap).replace(/^Your/, 'My')}</p>
       <dl className="mt-[7cqw] space-y-[4cqw]">
         {rows.map((row) => (
           <div key={row.label}>
             <dt className="text-[4.2cqw] text-mint">{row.label}</dt>
-            <dd className="tabular text-[8.5cqw] font-extrabold leading-tight">{row.value}</dd>
+            <dd className="tabular text-[8.5cqw] font-bold leading-tight">{row.value}</dd>
           </div>
         ))}
       </dl>
@@ -39,7 +39,7 @@ const Face = forwardRef<HTMLDivElement, { recap: Recap }>(function Face({ recap 
         {recap.owedKobo > 0 ? (
           <>
             <p className="text-[4.4cqw] text-ink-soft">My bank may owe me</p>
-            <p className="tabular text-[15cqw] font-extrabold leading-none tracking-[-0.04em] text-stamp">
+            <p className="tabular text-[15cqw] font-bold leading-none tracking-[-0.04em] text-stamp">
               {formatNaira(recap.owedKobo, { whole: true })}
             </p>
             <div className="mt-[3cqw] text-[5cqw]">
@@ -47,7 +47,7 @@ const Face = forwardRef<HTMLDivElement, { recap: Recap }>(function Face({ recap 
             </div>
           </>
         ) : (
-          <p className="text-[6cqw] font-extrabold leading-tight">My bank stayed within the rules Owo Back checks.</p>
+          <p className="text-[6cqw] font-bold leading-tight">My bank stayed within the rules Owo Back checks.</p>
         )}
       </div>
       <p className="mt-[5cqw] text-[3.8cqw] leading-snug text-mint">

@@ -66,7 +66,7 @@ export function StatementScan({ transactions, marks, durationMs, onDone }: State
           <button
             type="button"
             onClick={() => setCount(sequence.length)}
-            className="rounded-full bg-paper px-3 py-1 text-xs font-semibold text-ink-soft ring-1 ring-rule hover:text-ink"
+            className="rounded-[3px] bg-paper px-3 py-1 text-xs font-semibold text-ink-soft ring-1 ring-rule hover:text-ink"
           >
             Skip
           </button>
@@ -82,12 +82,14 @@ export function StatementScan({ transactions, marks, durationMs, onDone }: State
               className={`flex shrink-0 items-center gap-3 border-b border-rule px-4 text-sm ${flagged ? 'bg-stamp-wash/60' : ''}`}
               style={{ height: ROW_HEIGHT }}
             >
-              <span className="tabular hidden w-12 shrink-0 text-ink-soft sm:inline">{shortDate(row.date)}</span>
+              <span className="mono hidden w-14 shrink-0 text-[0.78rem] text-ink-soft sm:inline">{shortDate(row.date)}</span>
               <span className="min-w-0 flex-1 truncate">{row.narration}</span>
               {mark && (
                 <Stamp label={STAMP_LABEL[mark]} tone={mark === 'review' ? 'query' : 'overcharge'} rotate={-4} className="shrink-0" />
               )}
-              <span className="tabular shrink-0 font-medium">{row.debit > 0 ? `−${formatNaira(row.debit)}` : `+${formatNaira(row.credit)}`}</span>
+              <span className="mono shrink-0 text-[0.82rem] font-medium">
+                {row.debit > 0 ? `−${formatNaira(row.debit)}` : `+${formatNaira(row.credit)}`}
+              </span>
             </li>
           );
         })}

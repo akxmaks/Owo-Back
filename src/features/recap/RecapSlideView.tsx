@@ -5,12 +5,12 @@ import { Stamp } from '../../ui/Stamp.tsx';
 import type { Slide, SlideTone, SlideValue } from './recapSlides.ts';
 
 export const TONE_CLASS: Record<SlideTone, string> = {
-  field: 'field-glow text-paper',
+  field: 'blueprint-field text-paper',
   ink: 'bg-ink text-paper',
   paper: 'bg-paper text-ink',
 };
 
-const BIG = 'block font-extrabold leading-[0.95] tracking-[-0.035em]';
+const BIG = 'block font-bold leading-[0.95] tracking-[-0.035em]';
 
 function ValueView({ value, tone }: { value: SlideValue; tone: SlideTone }) {
   if (value.kind === 'money') {
@@ -45,7 +45,9 @@ export function RecapSlideView({ slide, children }: { slide: Slide; children?: R
   const stamped = slide.final && slide.value.kind === 'money';
   return (
     <div className="relative flex h-full flex-col justify-center px-[8cqw] pb-[max(10cqw,env(safe-area-inset-bottom))] pt-[22cqw]">
-      {slide.tone !== 'paper' && <NairaMark className="pointer-events-none absolute -right-[22cqw] -top-[6cqw] w-[100cqw] opacity-[0.07]" />}
+      {slide.tone !== 'paper' && (
+        <NairaMark className="pointer-events-none absolute -right-[22cqw] -top-[6cqw] w-[100cqw] opacity-[0.07]" />
+      )}
       <p className="relative text-[5cqw] font-semibold leading-snug opacity-80">{slide.kicker}</p>
       <div className="relative mt-[3cqw]">
         <ValueView value={slide.value} tone={slide.tone} />

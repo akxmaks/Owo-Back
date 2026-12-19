@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertChecker } from '../alerts/AlertChecker.tsx';
 import { Button } from '../../ui/Button.tsx';
-import { Paper } from '../../ui/Paper.tsx';
+import { SheetHeader } from '../../ui/SheetHeader.tsx';
 import { TOUCH, useMediaQuery } from '../../ui/useMediaQuery.ts';
-import { BigNumbers } from './BigNumbers.tsx';
 import { FeeTicker } from './FeeTicker.tsx';
-import { HeroStatement } from './HeroStatement.tsx';
+import { HeroFigure } from './HeroFigure.tsx';
+import { HowItWorks } from './HowItWorks.tsx';
 import { MythOrFact } from './MythOrFact.tsx';
+import { ProblemSheet } from './ProblemSheet.tsx';
 import { SAMPLES, type SampleId } from './samples.ts';
 import { RuleBook } from './RuleBook.tsx';
 import { UnlockForm, type LockedInfo } from './UnlockForm.tsx';
@@ -22,12 +23,6 @@ interface UploadScreenProps {
   onUnlock: (password: string) => void;
   onCancelUnlock: () => void;
 }
-
-const STEPS = [
-  'Upload a statement from your bank app or email.',
-  'Every charge is checked against the CBN rules in force on its date.',
-  'Send the ready complaint letter and evidence to your bank.',
-];
 
 const ACCEPTED =
   '.pdf,.csv,.xlsx,.xls,.html,application/pdf,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel';
@@ -76,59 +71,95 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
   }, [locked, onFile]);
 
   return (
-    <div className="space-y-20">
-      <section className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-16">
-        <div className="min-w-0">
-          <h1 className="max-w-[13ch] text-[clamp(2.5rem,8.5vw,4.6rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-ink">
-            Your bank may owe you money.
-          </h1>
-          <p className="mt-5 max-w-[54ch] text-lg leading-relaxed text-ink-soft">
-            Upload your bank statement. Owo Back checks every charge against the CBN rules in force on that day and shows
-            what you may have overpaid.
-          </p>
+    <div className="space-y-24 sm:space-y-28">
+      <section aria-labelledby="hero-title" className="relative pb-10">
+        <div
+          aria-hidden
+          className="graph-paper absolute inset-y-0 -top-8 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-rule sm:-top-10"
+        />
+        <SheetHeader label="For every Nigerian bank account" sheet={1} total={6} />
+        <h1 id="hero-title" className="mt-8 text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.06] tracking-[-0.025em]">
+          Your bank may owe you money.
+          <br className="hidden sm:block" /> Check each charge against CBN rules.
+        </h1>
+        <div className="mt-6">
+          <FeeTicker />
+        </div>
 
-          <div className="mt-8">
-            <FeeTicker />
+        <div className="mt-10 flex flex-col gap-12 lg:mt-14 lg:gap-10">
+          <div className="order-last lg:order-first">
+            <HeroFigure />
           </div>
 
-          <Paper className="mt-8 p-3 sm:p-4">
+          <div className="lg:border-t lg:border-line lg:pt-8">
             {locked ? (
-              <UnlockForm locked={locked} busy={busy} onUnlock={onUnlock} onCancel={onCancelUnlock} />
+              <div className="max-w-xl border border-line bg-paper p-4 sm:p-5">
+                <UnlockForm locked={locked} busy={busy} onUnlock={onUnlock} onCancel={onCancelUnlock} />
+              </div>
             ) : (
               <div
-                className={`flex flex-col items-start gap-5 rounded-lg border-2 border-dashed px-5 py-8 transition-colors sm:px-8 sm:py-10 ${
-                  dragging ? 'border-flag bg-flag-wash' : 'border-rule'
-                }`}
+                className={`flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between ${dragging ? 'outline outline-2 outline-offset-8 outline-flag' : ''}`}
               >
-                <div>
-                  <p className="text-2xl font-bold leading-tight tracking-[-0.01em]">{touch ? 'Add your statement' : 'Drop your statement here'}</p>
-                  <p className="mt-1 text-ink-soft">
-                    {touch ? 'PDF, Excel or CSV from your bank app or email.' : 'Anywhere on this page. PDF, Excel or CSV from any Nigerian bank.'}
+                <div className="flex flex-col gap-4">
+                  <div className="flex flex-wrap gap-3">
+                    <Button ref={chooseButton} disabled={busy} onClick={() => input.current?.click()}>
+                      <svg aria-hidden viewBox="0 0 16 16" className="size-4">
+                        <path
+                          d="M8 11V3M4.5 6.5L8 3l3.5 3.5M3 13h10"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="square"
+                        />
+                      </svg>
+                      {busy ? 'Reading statement…' : 'Choose statement'}
+                    </Button>
+                    <Button tone="quiet" disabled={busy} onClick={() => onSample('shop')}>
+                      <svg aria-hidden viewBox="0 0 16 16" className="size-4">
+                        <path
+                          d="M4 2.5h5.5L12 5v8.5H4z M9.5 2.5V5H12 M6 8h4M6 10.5h4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.3"
+                        />
+                      </svg>
+                      Try a sample statement
+                    </Button>
+                  </div>
+                  <p className="text-sm leading-relaxed text-ink-soft">
+                    More samples:{' '}
+                    {(['student', 'trader'] as const).map((id, index) => (
+                      <span key={id}>
+                        {index > 0 && ' or '}
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => onSample(id)}
+                          className="text-flag underline underline-offset-2 disabled:text-ink-soft"
+                        >
+                          {SAMPLES[id].label}
+                        </button>
+                      </span>
+                    ))}
+                    .{' '}
+                    <a href="#alerts" className="text-flag underline underline-offset-2">
+                      Only have a debit alert? Check it
+                    </a>
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-3">
-                  <Button ref={chooseButton} disabled={busy} onClick={() => input.current?.click()}>
-                    {busy ? 'Reading statement…' : 'Choose statement'}
-                  </Button>
-                  <Button tone="quiet" disabled={busy} onClick={() => onSample('shop')}>
-                    Try a sample statement
-                  </Button>
-                </div>
-                <p className="-mt-1 text-sm leading-relaxed text-ink-soft">
-                  More samples:{' '}
-                  {(['student', 'trader'] as const).map((id, index) => (
-                    <span key={id}>
-                      {index > 0 && ' or '}
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => onSample(id)}
-                        className="font-medium text-flag underline underline-offset-2 disabled:text-ink-soft"
-                      >
-                        {SAMPLES[id].label}
-                      </button>
+                <p className="max-w-[36ch] text-sm leading-relaxed text-ink-soft lg:text-right">
+                  {touch
+                    ? 'PDF, Excel or CSV from your bank app or email.'
+                    : 'PDF, Excel or CSV. You can also drop the file anywhere on this page.'}{' '}
+                  Your statement stays on this device. Nothing is uploaded.
+                  {offlineReady && (
+                    <span className="mt-1 flex items-center gap-1.5 text-flag lg:justify-end">
+                      <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0">
+                        <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+                      </svg>
+                      Works offline too. Try it in airplane mode.
                     </span>
-                  ))}
+                  )}
                 </p>
                 <input
                   ref={input}
@@ -141,68 +172,41 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
                     event.target.value = '';
                   }}
                 />
-                <a href="#alerts" className="-mt-1 text-sm font-medium text-flag underline underline-offset-2">
-                  Only have a debit alert? Check it
-                </a>
-                <p className="text-sm text-ink-soft">
-                  Your statement stays on this device. Nothing is uploaded.
-                  {offlineReady && (
-                    <span className="mt-1 flex items-center gap-1.5 font-medium text-flag">
-                      <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0">
-                        <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                      Works offline too. Try it in airplane mode.
-                    </span>
-                  )}
-                </p>
               </div>
             )}
             {error && !locked && (
-              <p role="alert" className="mx-2 mt-3 rounded-lg bg-stamp-wash px-4 py-3 text-sm font-medium text-stamp">
+              <p role="alert" className="mt-4 max-w-xl border border-stamp/40 bg-stamp-wash px-4 py-3 text-sm font-medium text-stamp">
                 {error}
               </p>
             )}
-          </Paper>
+          </div>
         </div>
-
-        <HeroStatement />
       </section>
 
       {dragging && (
-        <div aria-hidden style={{ margin: 0 }} className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-field/30 p-6 backdrop-blur-[2px]">
-          <div className="rounded-2xl border-2 border-dashed border-flag bg-paper px-10 py-8 text-center paper-shadow">
-            <p className="text-2xl font-bold">Drop your statement</p>
+        <div
+          aria-hidden
+          style={{ margin: 0 }}
+          className="pointer-events-none fixed inset-0 z-50 grid place-items-center bg-ink/20 p-6 backdrop-blur-[2px]"
+        >
+          <div className="border border-dashed border-flag bg-paper px-10 py-8 text-center">
+            <p className="label-mono text-flag">Drop to check</p>
+            <p className="mt-2 text-2xl font-semibold">Drop your statement</p>
             <p className="mt-1 text-ink-soft">PDF, Excel or CSV. It stays on this device.</p>
           </div>
         </div>
       )}
 
-      <BigNumbers />
-
+      <ProblemSheet />
+      <HowItWorks />
+      <RuleBook />
       <AlertChecker
         onCheckStatement={() => {
           window.scrollTo({ top: 0, behavior: 'smooth' });
           window.setTimeout(() => chooseButton.current?.focus({ preventScroll: true }), 450);
         }}
       />
-
-      <section aria-label="How it works">
-        <p className="max-w-[62ch] border-l-4 border-flag pl-4 leading-relaxed text-ink-soft">
-          <strong className="font-semibold text-ink">In December 2026</strong> the Senate gave the CBN 60 days to audit two
-          years of bank charges and order refunds. You can check your own charges today.
-        </p>
-        <ol className="mt-10 grid gap-5 sm:grid-cols-3 sm:gap-0">
-          {STEPS.map((text, index) => (
-            <li key={text} className="flex gap-3 sm:flex-col sm:gap-3 sm:border-l sm:border-rule sm:px-5 sm:first:border-l-0 sm:first:pl-0">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-flag text-xs font-bold text-paper">{index + 1}</span>
-              <span className="leading-snug text-ink">{text}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-
       <MythOrFact />
-      <RuleBook />
       <UploadFaq />
     </div>
   );

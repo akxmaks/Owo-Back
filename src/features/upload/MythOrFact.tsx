@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
+import { SheetHeader } from '../../ui/SheetHeader.tsx';
 import { Stamp } from '../../ui/Stamp.tsx';
 import { MYTHS, type Myth, type MythAnswer } from './myths.ts';
 
@@ -10,7 +11,7 @@ interface MythCardProps {
   onGuess: (answer: MythAnswer) => void;
 }
 
-const FACE = 'absolute inset-0 flex flex-col rounded-xl p-5 [backface-visibility:hidden] [-webkit-backface-visibility:hidden]';
+const FACE = 'absolute inset-0 flex flex-col border p-5 [backface-visibility:hidden] [-webkit-backface-visibility:hidden]';
 
 function MythCard({ myth, number, guess, onGuess }: MythCardProps) {
   const reduceMotion = useReducedMotion();
@@ -25,12 +26,11 @@ function MythCard({ myth, number, guess, onGuess }: MythCardProps) {
         animate={{ rotateY: flipped && !reduceMotion ? 180 : 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 26 }}
       >
-        <div
-          aria-hidden={flipped}
-          className={`${FACE} field-glow text-paper ${flipped && reduceMotion ? 'invisible' : ''}`}
-        >
-          <p className="text-sm font-medium text-mint">Myth or fact? {number} of {MYTHS.length}</p>
-          <p className="mt-3 text-[1.3rem] font-bold leading-snug tracking-[-0.01em]">{myth.claim}</p>
+        <div aria-hidden={flipped} className={`${FACE} border-line bg-paper text-ink ${flipped && reduceMotion ? 'invisible' : ''}`}>
+          <p className="label-mono text-ink-soft">
+            Claim {String(number).padStart(2, '0')} / {String(MYTHS.length).padStart(2, '0')}
+          </p>
+          <p className="mt-3 text-[1.22rem] font-medium leading-snug tracking-[-0.01em]">{myth.claim}</p>
           <div className="mt-auto grid grid-cols-2 gap-2">
             {(['myth', 'fact'] as const).map((answer) => (
               <button
@@ -38,7 +38,7 @@ function MythCard({ myth, number, guess, onGuess }: MythCardProps) {
                 type="button"
                 disabled={flipped}
                 onClick={() => onGuess(answer)}
-                className="min-h-12 rounded-full bg-paper/12 font-semibold capitalize text-paper ring-1 ring-paper/35 transition-colors hover:bg-paper hover:text-field"
+                className="min-h-11 rounded-[3px] font-semibold capitalize text-ink ring-1 ring-line transition-colors hover:bg-flag hover:text-paper hover:ring-flag"
               >
                 {answer}
               </button>
@@ -48,7 +48,7 @@ function MythCard({ myth, number, guess, onGuess }: MythCardProps) {
 
         <div
           aria-hidden={!flipped}
-          className={`${FACE} border border-rule bg-paper text-ink paper-shadow ${reduceMotion ? (flipped ? '' : 'invisible') : '[transform:rotateY(180deg)]'}`}
+          className={`${FACE} border-flag bg-flag-wash/60 text-ink ${reduceMotion ? (flipped ? '' : 'invisible') : '[transform:rotateY(180deg)]'}`}
         >
           <div className="flex items-start justify-between gap-3">
             <p className={`text-sm font-semibold ${right ? 'text-flag' : 'text-stamp'}`}>{right ? 'You got it' : 'Not quite'}</p>
@@ -69,7 +69,7 @@ function MythCard({ myth, number, guess, onGuess }: MythCardProps) {
             target="_blank"
             rel="noreferrer"
             tabIndex={flipped ? 0 : -1}
-            className="mt-auto pt-2 text-xs font-medium leading-relaxed text-flag underline underline-offset-2"
+            className="mono mt-auto pt-2 text-[0.72rem] leading-relaxed text-flag underline underline-offset-2"
           >
             {myth.source.document}
           </a>
@@ -86,24 +86,21 @@ export function MythOrFact() {
   const done = answered === MYTHS.length;
 
   return (
-    <section aria-labelledby="myths-title">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+    <section id="myths" aria-labelledby="myths-title" className="scroll-mt-20">
+      <SheetHeader label="Myth or fact" sheet={6} total={6} />
+      <div className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div>
-          <h2 id="myths-title" className="text-[clamp(1.6rem,4vw,2.2rem)] font-extrabold leading-tight tracking-[-0.02em]">
+          <h2 id="myths-title" className="text-[clamp(1.75rem,3.6vw,2.6rem)] leading-[1.12] tracking-[-0.02em]">
             Myth or fact?
           </h2>
           <p className="mt-2 max-w-[58ch] leading-relaxed text-ink-soft">
             What do you know about bank charges in Nigeria? Tap an answer. Each card shows the rule behind it.
           </p>
         </div>
-        <p aria-live="polite" className="tabular text-sm font-semibold text-ink">
+        <p aria-live="polite" className="mono text-sm text-ink">
           {answered > 0 && (done ? `You got ${right} of ${MYTHS.length}.` : `${right} of ${answered} right`)}
           {answered > 0 && (
-            <button
-              type="button"
-              onClick={() => setGuesses({})}
-              className="ml-3 font-medium text-flag underline underline-offset-2"
-            >
+            <button type="button" onClick={() => setGuesses({})} className="ml-3 font-medium text-flag underline underline-offset-2">
               Start again
             </button>
           )}

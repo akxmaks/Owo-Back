@@ -32,7 +32,7 @@ function Field({ label, value, onChange, placeholder, autoComplete, numeric = fa
         autoComplete={autoComplete}
         inputMode={numeric ? 'numeric' : 'text'}
         enterKeyHint={numeric ? 'done' : 'next'}
-        className="mt-1 min-h-12 w-full rounded-lg border border-rule bg-paper px-3 text-ink placeholder:text-ink-soft/60 focus:border-flag"
+        className="mt-1 min-h-12 w-full rounded-[3px] border border-rule bg-paper px-3 text-ink placeholder:text-ink-soft/60 focus:border-flag"
       />
     </label>
   );
@@ -78,10 +78,10 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-start lg:gap-8">
       <div className="min-w-0 space-y-6">
         <div>
-          <h1 className="text-[clamp(2rem,7vw,3rem)] font-extrabold leading-none tracking-[-0.03em] text-ink">Claim it back</h1>
+          <h1 className="text-[clamp(2rem,7vw,3rem)] font-semibold leading-none tracking-[-0.03em] text-ink">Claim it back</h1>
           <p className="mt-4 max-w-[56ch] leading-relaxed text-ink-soft">
-            Your letter asks for {formatNaira(audit.report.owedKobo)} and cites the exact rule for every charge. Add your
-            details, then follow the three steps.
+            Your letter asks for {formatNaira(audit.report.owedKobo)} and cites the exact rule for every charge. Add your details, then
+            follow the three steps.
           </p>
         </div>
 
@@ -89,7 +89,14 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
           <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
             <Field label="Your full name" value={fullName} onChange={setFullName} placeholder="Ngozi Adeyemi" autoComplete="name" />
             <Field label="Bank name" value={bankName} onChange={setBankName} placeholder="Your bank" autoComplete="off" />
-            <Field label="Account number" value={accountNumber} onChange={setAccountNumber} placeholder="0123456789" autoComplete="off" numeric />
+            <Field
+              label="Account number"
+              value={accountNumber}
+              onChange={setAccountNumber}
+              placeholder="0123456789"
+              autoComplete="off"
+              numeric
+            />
           </div>
 
           <div className="mt-5 lg:hidden">
@@ -97,7 +104,7 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
               type="button"
               aria-expanded={letterOpen}
               onClick={() => setLetterOpen((open) => !open)}
-              className="flex min-h-12 w-full items-center justify-between rounded-lg bg-paper-shade px-4 font-semibold ring-1 ring-rule"
+              className="flex min-h-12 w-full items-center justify-between rounded-[3px] bg-paper-shade px-4 font-semibold ring-1 ring-rule"
             >
               {letterOpen ? 'Hide the letter' : 'Preview the letter'}
               <svg aria-hidden viewBox="0 0 16 16" className={`size-4 text-flag transition-transform ${letterOpen ? 'rotate-180' : ''}`}>
@@ -105,7 +112,7 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
               </svg>
             </button>
             {letterOpen && (
-              <pre className="mt-3 max-h-[60dvh] overflow-auto whitespace-pre-wrap rounded-lg bg-paper-shade px-4 py-3 font-sans text-sm leading-relaxed text-ink ring-1 ring-rule">
+              <pre className="mt-3 max-h-[60dvh] overflow-auto whitespace-pre-wrap rounded-[3px] bg-paper-shade px-4 py-3 font-sans text-sm leading-relaxed text-ink ring-1 ring-rule">
                 {letter}
               </pre>
             )}
@@ -116,7 +123,10 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
             <Button tone={sharable ? 'quiet' : 'primary'} onClick={downloadLetter}>
               Download letter (PDF)
             </Button>
-            <Button tone="quiet" onClick={() => downloadText(evidenceCsv(audit.report, audit.byId), `owo-back-evidence-${bankSlug}.csv`, 'text/csv')}>
+            <Button
+              tone="quiet"
+              onClick={() => downloadText(evidenceCsv(audit.report, audit.byId), `owo-back-evidence-${bankSlug}.csv`, 'text/csv')}
+            >
               Download evidence (CSV)
             </Button>
             <Button tone="quiet" onClick={copyLetter}>
@@ -124,15 +134,15 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
             </Button>
           </div>
           <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-            Email both files to your bank’s complaints address or take them to your branch. Ask for a complaint tracking
-            number. You will need it if you escalate.
+            Email both files to your bank’s complaints address or take them to your branch. Ask for a complaint tracking number. You will
+            need it if you escalate.
           </p>
         </StepSheet>
 
         <StepSheet number={2} title={`Give the bank ${COMPLAINT_DAYS} days`}>
           <p className="leading-relaxed">
-            CBN guidance gives banks {COMPLAINT_DAYS} days to resolve complaints about excess charges. Add a reminder so the
-            date doesn’t slip.
+            CBN guidance gives banks {COMPLAINT_DAYS} days to resolve complaints about excess charges. Add a reminder so the date doesn’t
+            slip.
           </p>
           <div className="mt-4">
             <Button
@@ -156,7 +166,7 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
           </p>
           <a
             href={mailtoLink(CBN_COMPLAINTS_EMAIL, `Escalation: ${subject}`, letter)}
-            className="mt-4 inline-flex min-h-12 max-w-full items-center rounded-full px-6 font-semibold text-flag ring-1 ring-flag/35 hover:bg-flag-wash"
+            className="mt-4 inline-flex min-h-12 max-w-full items-center rounded-[3px] px-6 font-semibold text-flag ring-1 ring-flag/35 hover:bg-flag-wash"
           >
             <span className="truncate">Write to {CBN_COMPLAINTS_EMAIL}</span>
           </a>

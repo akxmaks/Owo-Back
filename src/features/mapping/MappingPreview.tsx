@@ -33,12 +33,12 @@ export function MappingPreview({ hasMapping, preview, rows = 4 }: MappingPreview
         )}
       </div>
       {ready && (
-        <ol className="tabular">
+        <ol className="mono">
           {preview.slice(0, rows).map((row) => (
-            <li key={row.id} className="flex items-center gap-3 border-b border-rule px-5 py-3 text-sm last:border-0 sm:px-6">
-              <span className="w-12 shrink-0 text-ink-soft">{shortDate(row.date)}</span>
+            <li key={row.id} className="flex items-center gap-3 border-b border-rule px-5 py-3 text-[0.78rem] last:border-0 sm:px-6">
+              <span className="w-[3.4rem] shrink-0 whitespace-nowrap text-ink-soft">{shortDate(row.date)}</span>
               <span className="min-w-0 flex-1 truncate">{row.narration}</span>
-              <span className={`shrink-0 font-semibold ${row.credit > 0 ? 'text-flag' : 'text-ink'}`}>
+              <span className={`shrink-0 font-medium ${row.credit > 0 ? 'text-flag' : 'text-ink'}`}>
                 {row.credit > 0 ? `+${formatNaira(row.credit)}` : `−${formatNaira(row.debit)}`}
               </span>
             </li>

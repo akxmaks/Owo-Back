@@ -25,10 +25,18 @@ export function FlowSteps({ current }: { current: Step }) {
           const done = index < currentIndex;
           const active = index === currentIndex;
           return (
-            <li key={item.step} className={`flex items-center gap-2 sm:gap-3 ${index < STEPS.length - 1 ? 'flex-1' : ''}`} aria-current={active ? 'step' : undefined}>
+            <li
+              key={item.step}
+              className={`flex items-center gap-2 sm:gap-3 ${index < STEPS.length - 1 ? 'flex-1' : ''}`}
+              aria-current={active ? 'step' : undefined}
+            >
               <span
-                className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                  done ? 'bg-flag text-paper' : active ? 'bg-flag text-paper ring-4 ring-flag-wash' : 'bg-paper text-ink-soft ring-1 ring-rule'
+                className={`grid size-7 shrink-0 place-items-center rounded-full mono text-[0.72rem] font-medium ${
+                  done
+                    ? 'bg-flag text-paper'
+                    : active
+                      ? 'bg-flag text-paper ring-4 ring-flag-wash'
+                      : 'bg-paper text-ink-soft ring-1 ring-rule'
                 }`}
               >
                 {done ? <Tick /> : index + 1}
@@ -37,7 +45,7 @@ export function FlowSteps({ current }: { current: Step }) {
                 {item.label}
                 {done && <span className="sr-only"> (done)</span>}
               </span>
-              {index < STEPS.length - 1 && <span className={`h-0.5 min-w-4 flex-1 rounded-full ${done ? 'bg-flag' : 'bg-rule'}`} aria-hidden />}
+              {index < STEPS.length - 1 && <span className={`h-px min-w-4 flex-1 ${done ? 'bg-flag' : 'bg-rule'}`} aria-hidden />}
             </li>
           );
         })}

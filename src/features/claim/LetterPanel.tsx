@@ -11,7 +11,11 @@ export function LetterPanel({ letter, copied, onCopy }: LetterPanelProps) {
     <Paper className="flex max-h-[calc(100dvh-3rem)] flex-col overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-rule bg-paper-shade px-5 py-3">
         <p className="font-semibold">Your letter</p>
-        <button type="button" onClick={onCopy} className="min-h-9 rounded-full px-3 text-sm font-semibold text-flag ring-1 ring-flag/35 hover:bg-flag-wash">
+        <button
+          type="button"
+          onClick={onCopy}
+          className="min-h-9 rounded-[3px] px-3 text-sm font-semibold text-flag ring-1 ring-flag/35 hover:bg-flag-wash"
+        >
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>

@@ -81,9 +81,14 @@ export function RecapStory({ recap, onClose, onClaim }: RecapStoryProps) {
   }, [next, previous, onClose]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Your bank charges recap" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/85 sm:p-6">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Your bank charges recap"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/85 sm:p-6"
+    >
       <div
-        className={`@container relative h-dvh w-full touch-none select-none overflow-hidden transition-colors duration-500 sm:aspect-[9/16] sm:h-[min(52rem,92dvh)] sm:w-auto sm:rounded-2xl ${TONE_CLASS[slide.tone]}`}
+        className={`@container relative h-dvh w-full touch-none select-none overflow-hidden transition-colors duration-500 sm:aspect-[9/16] sm:h-[min(52rem,92dvh)] sm:w-auto sm:rounded-[6px] ${TONE_CLASS[slide.tone]}`}
         onPointerDown={gestures.onPointerDown}
         onPointerUp={gestures.onPointerUp}
         onPointerCancel={gestures.onPointerCancel}
@@ -94,7 +99,9 @@ export function RecapStory({ recap, onClose, onClaim }: RecapStoryProps) {
               <span key={item.id} className="h-1 flex-1 overflow-hidden rounded-full bg-current/25">
                 <span
                   className="block h-full bg-current"
-                  style={{ width: `${position < index || (position === index && last) ? 100 : position === index ? (elapsed / SLIDE_MS) * 100 : 0}%` }}
+                  style={{
+                    width: `${position < index || (position === index && last) ? 100 : position === index ? (elapsed / SLIDE_MS) * 100 : 0}%`,
+                  }}
                 />
               </span>
             ))}
@@ -113,8 +120,18 @@ export function RecapStory({ recap, onClose, onClaim }: RecapStoryProps) {
           </button>
         </div>
 
-        <button type="button" aria-label="Previous" onClick={gestures.tap(previous)} className="absolute inset-y-0 left-0 z-10 w-[30%] cursor-w-resize" />
-        <button type="button" aria-label="Next" onClick={gestures.tap(next)} className="absolute inset-y-0 right-0 z-10 w-[70%] cursor-e-resize" />
+        <button
+          type="button"
+          aria-label="Previous"
+          onClick={gestures.tap(previous)}
+          className="absolute inset-y-0 left-0 z-10 w-[30%] cursor-w-resize"
+        />
+        <button
+          type="button"
+          aria-label="Next"
+          onClick={gestures.tap(next)}
+          className="absolute inset-y-0 right-0 z-10 w-[70%] cursor-e-resize"
+        />
 
         <p className="sr-only" aria-live="polite">
           {slide.kicker} {slide.value.kind === 'text' ? slide.value.text : ''} {slide.caption}
@@ -143,7 +160,10 @@ export function RecapStory({ recap, onClose, onClaim }: RecapStoryProps) {
         </AnimatePresence>
 
         {index === 0 && elapsed < 2500 && (
-          <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[max(4cqw,env(safe-area-inset-bottom))] z-10 text-center text-[3.4cqw] opacity-70">
+          <p
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-[max(4cqw,env(safe-area-inset-bottom))] z-10 text-center text-[3.4cqw] opacity-70"
+          >
             Tap or swipe to move, hold to pause
           </p>
         )}

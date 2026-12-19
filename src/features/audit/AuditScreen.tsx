@@ -58,7 +58,11 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
           onClaim={onClaim}
         />
         {scanning ? (
-          <StatementScan transactions={transactions} marks={marks} durationMs={SCAN_MS} onDone={() => {
+          <StatementScan
+            transactions={transactions}
+            marks={marks}
+            durationMs={SCAN_MS}
+            onDone={() => {
               SCANNED.add(report);
               setScanning(false);
             }}
@@ -81,7 +85,9 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
           <Paper id="findings" className="scroll-mt-6 overflow-hidden">
             <div className="border-b border-rule px-5 pb-4 pt-6 sm:px-6">
               <h2 className="text-xl font-bold tracking-[-0.01em]">What we found</h2>
-              <p className="mt-1 text-sm text-ink-soft">Open a line to see each charge, the rule it breaks and the link to the CBN document.</p>
+              <p className="mt-1 text-sm text-ink-soft">
+                Open a line to see each charge, the rule it breaks and the link to the CBN document.
+              </p>
             </div>
             {groups.length > 0 ? (
               <ul>
@@ -105,7 +111,7 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
         <StickyBar show={!actionsVisible}>
           <p className="min-w-0 flex-1 text-sm leading-tight">
             <span className="block text-ink-soft">Your bank may owe you</span>
-            <span className="tabular block text-lg font-extrabold text-stamp">{formatNaira(report.owedKobo)}</span>
+            <span className="mono block text-lg font-medium text-stamp">{formatNaira(report.owedKobo)}</span>
           </p>
           <Button onClick={onClaim}>Claim it back</Button>
         </StickyBar>

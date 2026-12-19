@@ -28,7 +28,7 @@ export function FindingGroupView({ group, byId }: FindingGroupViewProps) {
         className="grid w-full grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-1 px-5 py-4 text-left hover:bg-paper-shade sm:px-6"
       >
         <span className="text-[1.05rem] font-semibold leading-snug">{group.title}</span>
-        <span className={`tabular text-right text-[1.05rem] font-semibold ${isReview ? 'text-query' : 'text-stamp'}`}>
+        <span className={`mono text-right text-[1.02rem] font-medium ${isReview ? 'text-query' : 'text-stamp'}`}>
           {formatNaira(group.amountKobo)}
         </span>
         <span className="text-sm text-ink-soft">
@@ -49,13 +49,13 @@ export function FindingGroupView({ group, byId }: FindingGroupViewProps) {
             </a>
             , {source.section}.
           </p>
-          <ul className="mt-3 divide-y divide-rule rounded-lg ring-1 ring-rule">
+          <ul className="mt-3 divide-y divide-rule ring-1 ring-rule">
             {group.findings.slice(0, limit).map((item) => {
               const fee = item.evidence.map((id) => byId.get(id)).find((row) => row && isFee(row));
               return (
                 <li key={item.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 px-4 py-3 text-sm">
                   <span className="font-medium">{formatLongDate(item.date)}</span>
-                  {!isReview && <span className="tabular text-right font-semibold">{formatNaira(item.amountKobo)}</span>}
+                  {!isReview && <span className="mono text-right text-[0.88rem] font-medium">{formatNaira(item.amountKobo)}</span>}
                   {fee && <span className="col-span-2 truncate text-ink-soft">{fee.narration}</span>}
                   <span className="col-span-2 leading-relaxed">{item.explanation}</span>
                 </li>
@@ -63,7 +63,11 @@ export function FindingGroupView({ group, byId }: FindingGroupViewProps) {
             })}
           </ul>
           {count > limit && (
-            <button type="button" onClick={() => setLimit((value) => value + PAGE * 4)} className="mt-3 text-sm font-semibold text-flag underline underline-offset-2">
+            <button
+              type="button"
+              onClick={() => setLimit((value) => value + PAGE * 4)}
+              className="mt-3 text-sm font-semibold text-flag underline underline-offset-2"
+            >
               Show {Math.min(PAGE * 4, count - limit)} more of {count - limit}
             </button>
           )}

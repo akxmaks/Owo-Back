@@ -1,57 +1,60 @@
-@import "tailwindcss";
-@import "@fontsource-variable/archivo/wdth.css";
+@import 'tailwindcss';
+@import '@fontsource-variable/ibm-plex-sans/wght.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
 
 @theme {
-  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --color-field-deep: #17113d;
   --color-field: #261c66;
   --color-field-bright: #3d2793;
   --color-flag: #4c22b8;
   --color-flag-deep: #3b1a92;
-  --color-flag-wash: #eee9fc;
+  --color-flag-wash: #ece8fb;
   --color-mint: #d6ccfb;
-  --color-page: #f6f5fb;
+  --color-page: #f7f7fa;
+  --color-grid: #efeef6;
   --color-paper: #ffffff;
-  --color-paper-shade: #f9f8fd;
-  --color-ink: #15122e;
-  --color-ink-soft: #5c5977;
-  --color-rule: #e4e1f1;
+  --color-paper-shade: #f4f3f9;
+  --color-ink: #14112b;
+  --color-ink-soft: #57546e;
+  --color-rule: #dcd9e8;
+  --color-line: #14112b;
+  --color-ok: #0b6b4a;
   --color-stamp: #c8102e;
-  --color-stamp-wash: #fbe3e6;
-  --color-query: #a86a12;
-  --color-query-wash: #fbefd9;
-  --color-context: #aaa4cc;
+  --color-stamp-wash: #fbe5e8;
+  --color-query: #9a6110;
+  --color-query-wash: #fbf0dc;
+  --color-context: #a9a5c2;
+
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
 }
 
 @layer base {
   html {
     background-color: var(--color-page);
-    background-image:
-      radial-gradient(circle at calc(100% + 3rem) 0, rgb(124 96 240 / 0.11) 0 12rem, transparent 12.1rem),
-      radial-gradient(circle at calc(100% + 3rem) 0, rgb(124 96 240 / 0.07) 0 19rem, transparent 19.1rem),
-      radial-gradient(circle at -3rem 100%, rgb(124 96 240 / 0.11) 0 12rem, transparent 12.1rem),
-      radial-gradient(circle at -3rem 100%, rgb(124 96 240 / 0.07) 0 19rem, transparent 19.1rem);
-    background-repeat: no-repeat;
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-stretch: 100%;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
-  @media (max-width: 40rem) {
-    html {
-      background-image:
-        radial-gradient(circle at calc(100% + 3rem) 0, rgb(124 96 240 / 0.1) 0 7rem, transparent 7.1rem),
-        radial-gradient(circle at calc(100% + 3rem) 0, rgb(124 96 240 / 0.06) 0 11rem, transparent 11.1rem),
-        radial-gradient(circle at -3rem 100%, rgb(124 96 240 / 0.1) 0 7rem, transparent 7.1rem),
-        radial-gradient(circle at -3rem 100%, rgb(124 96 240 / 0.06) 0 11rem, transparent 11.1rem);
-    }
-  }
-
   body {
     min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
   }
 
   ::selection {
@@ -66,7 +69,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-flag);
+    outline: 2px solid var(--color-flag);
     outline-offset: 3px;
   }
 
@@ -80,16 +83,36 @@
 }
 
 @utility narrow {
-  font-stretch: 75%;
+  font-stretch: 85%;
 }
 
-@utility field-glow {
+@utility mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@utility graph-paper {
+  background-color: var(--color-grid);
+  background-image:
+    linear-gradient(rgb(76 34 184 / 0.075) 1px, transparent 1px), linear-gradient(90deg, rgb(76 34 184 / 0.075) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+@utility blueprint-field {
   background-color: var(--color-field);
-  background-image: linear-gradient(155deg, var(--color-field-bright), var(--color-field) 50%, var(--color-field-deep));
-}
-
-@utility paper-shadow {
-  box-shadow: 0 1px 2px rgb(30 22 90 / 0.05), 0 12px 30px -16px rgb(30 22 90 / 0.25);
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.075) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.075) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -101,35 +124,36 @@
   }
 }
 
-@keyframes owo-shimmer {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 150% 50%;
-  }
-}
-
-@utility wordmark-fill {
-  background-image: linear-gradient(
-    100deg,
-    var(--color-field-deep) 0%,
-    var(--color-flag) 18%,
-    #9b7bff 32%,
-    var(--color-field-bright) 48%,
-    var(--color-field-deep) 64%,
-    var(--color-flag) 82%,
-    var(--color-field-deep) 100%
-  );
-  background-size: 300% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: owo-shimmer 16s linear infinite;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
+}
+
+@media (min-width: 1680px) {
+  html {
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 2100px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 2500px) {
+  html {
+    font-size: 19px;
+  }
+}
+
+@keyframes wire-flow {
+  to {
+    stroke-dashoffset: -22;
+  }
+}
+
+.wire-flow {
+  animation: wire-flow 0.8s linear infinite;
 }

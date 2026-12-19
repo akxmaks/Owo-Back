@@ -1,5 +1,6 @@
 import { SOURCES } from '../../domain/rules/sources.ts';
-import { Paper } from '../../ui/Paper.tsx';
+import { ExternalIcon } from '../../ui/ExternalIcon.tsx';
+import { SheetHeader } from '../../ui/SheetHeader.tsx';
 
 interface RuleEntry {
   title: string;
@@ -48,23 +49,29 @@ const RULES: readonly RuleEntry[] = [
 
 export function RuleBook() {
   return (
-    <section aria-labelledby="rulebook-title">
-      <h2 id="rulebook-title" className="text-[clamp(1.6rem,4vw,2.2rem)] font-extrabold leading-tight tracking-[-0.02em]">
-        What Owo Back checks
+    <section id="rules" aria-labelledby="rulebook-title" className="scroll-mt-20">
+      <SheetHeader label="What it checks" sheet={4} total={6} />
+      <h2 id="rulebook-title" className="mt-8 max-w-[22ch] text-[clamp(1.75rem,3.6vw,2.6rem)] leading-[1.12] tracking-[-0.02em]">
+        Every charge, checked against the rule of its day
       </h2>
-      <p className="mt-2 max-w-[60ch] leading-relaxed text-ink-soft">
-        Each charge is checked against the rule in force on the day it was taken. Every finding names the rule and links to
-        the document.
+      <p className="mt-4 max-w-[62ch] leading-relaxed text-ink-soft">
+        The CBN Guide to Charges changed on 1 May 2026 and stamp duty moved to the sender on 1 January 2026. Every finding names the rule
+        and links to the document.
       </p>
-      <Paper className="mt-6">
+      <div className="mt-10 border-t border-line">
+        <div className="label-mono hidden grid-cols-[13rem_minmax(0,1fr)_12rem] gap-6 border-b border-rule py-3 text-ink-soft sm:grid">
+          <span>Charge</span>
+          <span>Rule</span>
+          <span className="text-right">Source</span>
+        </div>
         <dl>
           {RULES.map((entry) => (
             <div
               key={entry.title}
-              className="grid gap-x-6 gap-y-1 border-b border-rule px-5 py-4 last:border-0 sm:grid-cols-[11rem_minmax(0,1fr)_auto] sm:items-baseline sm:px-6"
+              className="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[13rem_minmax(0,1fr)_12rem] sm:items-baseline"
             >
-              <dt className="flex items-center gap-2 font-semibold">
-                <span className={`size-2 shrink-0 rounded-full ${entry.review ? 'bg-query' : 'bg-flag'}`} aria-hidden />
+              <dt className="flex items-center gap-2.5 font-medium">
+                <span aria-hidden className={`size-2 shrink-0 ${entry.review ? 'bg-query' : 'bg-flag'}`} />
                 {entry.title}
               </dt>
               <dd className="leading-relaxed text-ink-soft">{entry.rule}</dd>
@@ -74,20 +81,19 @@ export function RuleBook() {
                     href={entry.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex rounded-full bg-flag-wash px-2.5 py-1 text-xs font-semibold text-flag hover:bg-mint"
+                    className="mono inline-flex items-center gap-1 text-[0.78rem] text-flag underline underline-offset-2"
                   >
                     {entry.tag}
+                    <ExternalIcon />
                   </a>
                 ) : (
-                  <span className="inline-flex rounded-full bg-paper-shade px-2.5 py-1 text-xs font-semibold text-ink-soft ring-1 ring-rule">
-                    {entry.tag}
-                  </span>
+                  <span className="mono text-[0.78rem] text-ink-soft">{entry.tag}</span>
                 )}
               </dd>
             </div>
           ))}
         </dl>
-      </Paper>
+      </div>
     </section>
   );
 }

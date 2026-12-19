@@ -89,14 +89,19 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
   const [accountType, setAccountType] = useState<AccountType>(statement.accountType);
   const mapping = useMemo(() => mappingFrom(picks, mode, guess.mapping), [picks, mode, guess]);
   const preview = useMemo(() => (mapping ? normalize(table, guess.headerRow, mapping).transactions : []), [mapping, table, guess]);
-  const fields: Field[] = ['date', 'narration', ...(mode === 'split' ? (['debit', 'credit'] as const) : (['amount', 'direction'] as const)), 'balance'];
+  const fields: Field[] = [
+    'date',
+    'narration',
+    ...(mode === 'split' ? (['debit', 'credit'] as const) : (['amount', 'direction'] as const)),
+    'balance',
+  ];
   const ready = mapping !== null && preview.length > 0;
   const confirm = () => mapping && onConfirm(mapping, accountType);
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start lg:gap-10">
       <div className="min-w-0">
-        <h1 className="text-[clamp(2rem,7vw,3rem)] font-extrabold leading-none tracking-[-0.03em] text-ink">Check the columns</h1>
+        <h1 className="text-[clamp(2rem,7vw,3rem)] font-semibold leading-none tracking-[-0.03em] text-ink">Check the columns</h1>
         <p className="mt-4 max-w-[56ch] break-words leading-relaxed text-ink-soft">
           We read <span className="font-semibold text-ink">{statement.fileName}</span>. If a column below is wrong, pick the right one.
         </p>
@@ -114,7 +119,7 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
                 type="button"
                 aria-pressed={mode === value}
                 onClick={() => setMode(value)}
-                className={`min-h-10 rounded-full px-4 text-sm font-semibold transition-colors ${
+                className={`min-h-10 rounded-[3px] px-4 text-sm font-semibold transition-colors ${
                   mode === value ? 'bg-flag text-paper' : 'text-ink-soft ring-1 ring-rule hover:text-ink'
                 }`}
               >
@@ -128,7 +133,10 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
               const { label, hint, optional } = FIELD_LABELS[field];
               const picked = picks[field];
               return (
-                <li key={field} className="grid gap-2 border-b border-rule px-5 py-4 last:border-0 sm:grid-cols-[11rem_1fr] sm:items-center sm:gap-6 sm:px-6">
+                <li
+                  key={field}
+                  className="grid gap-2 border-b border-rule px-5 py-4 last:border-0 sm:grid-cols-[11rem_1fr] sm:items-center sm:gap-6 sm:px-6"
+                >
                   <span className="block">
                     <span id={`column-${field}-label`} className="block font-semibold">
                       {label}
@@ -156,11 +164,18 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
             {ACCOUNT_TYPES.map(({ value, label }) => (
               <label
                 key={value}
-                className={`inline-flex min-h-11 cursor-pointer items-center rounded-full px-5 font-medium ring-1 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-flag ${
+                className={`inline-flex min-h-11 cursor-pointer items-center rounded-[3px] px-5 font-medium ring-1 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-flag ${
                   accountType === value ? 'bg-flag text-paper ring-flag' : 'bg-paper text-ink ring-rule hover:ring-ink-soft'
                 }`}
               >
-                <input type="radio" name="accountType" value={value} checked={accountType === value} onChange={() => setAccountType(value)} className="sr-only" />
+                <input
+                  type="radio"
+                  name="accountType"
+                  value={value}
+                  checked={accountType === value}
+                  onChange={() => setAccountType(value)}
+                  className="sr-only"
+                />
                 {label}
               </label>
             ))}
@@ -168,7 +183,7 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
         </fieldset>
 
         {error && (
-          <p role="alert" className="mt-6 rounded-lg bg-stamp-wash px-4 py-3 text-sm font-medium text-stamp">
+          <p role="alert" className="mt-6 border border-stamp/40 bg-stamp-wash px-4 py-3 text-sm font-medium text-stamp">
             {error}
           </p>
         )}
@@ -193,7 +208,9 @@ export function MappingScreen({ statement, error, onConfirm, onBack }: MappingSc
 
       <StickyBar>
         <p className="min-w-0 flex-1 text-sm leading-tight">
-          <span className="block font-semibold">{ready ? `${preview.length.toLocaleString('en-NG')} transactions` : 'Columns missing'}</span>
+          <span className="block font-semibold">
+            {ready ? `${preview.length.toLocaleString('en-NG')} transactions` : 'Columns missing'}
+          </span>
           <span className="block text-ink-soft">{ready ? 'ready to check' : 'pick them above'}</span>
         </p>
         <Button disabled={!ready} onClick={confirm}>

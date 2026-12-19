@@ -31,10 +31,10 @@ export const AuditSummary = forwardRef<HTMLDivElement, AuditSummaryProps>(functi
             amount={report.owedKobo}
             durationSeconds={scanSeconds}
             settled={!scanning}
-            className="text-[clamp(2.8rem,11vw,5rem)] font-extrabold leading-none tracking-[-0.04em] text-stamp"
+            className="mono text-[clamp(2.6rem,10vw,4.6rem)] font-medium leading-none tracking-[-0.05em] text-stamp"
           />
         ) : (
-          <span className="text-[clamp(2.4rem,9vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-flag">Nothing owed</span>
+          <span className="text-[clamp(2.4rem,9vw,4rem)] font-semibold leading-none tracking-[-0.03em] text-flag">Nothing owed</span>
         )}
         {!scanning && owesMoney && <Stamp label="Overcharged" size="lg" rotate={-9} haptic className="mb-2" />}
       </div>
@@ -63,8 +63,8 @@ export const AuditSummary = forwardRef<HTMLDivElement, AuditSummaryProps>(functi
         )}
         {report.unmatchedRefundKobo > 0 && (
           <p className="text-ink-soft">
-            Your bank also refunded {formatNaira(report.unmatchedRefundKobo)} in charges. If that refund covers charges listed
-            here, take it off your claim.
+            Your bank also refunded {formatNaira(report.unmatchedRefundKobo)} in charges. If that refund covers charges listed here, take it
+            off your claim.
           </p>
         )}
       </div>
@@ -73,7 +73,7 @@ export const AuditSummary = forwardRef<HTMLDivElement, AuditSummaryProps>(functi
           <Button onClick={onClaim}>{owesMoney ? 'Claim it back' : 'See the details'}</Button>
           <a
             href="#findings"
-            className="inline-flex min-h-12 items-center rounded-full bg-paper px-6 text-[0.95rem] font-semibold text-flag ring-1 ring-flag/35 hover:bg-flag-wash hover:ring-flag"
+            className="inline-flex min-h-12 items-center rounded-[3px] bg-paper px-6 text-[0.95rem] font-semibold text-flag ring-1 ring-flag/35 hover:bg-flag-wash hover:ring-flag"
           >
             See what we found
           </a>

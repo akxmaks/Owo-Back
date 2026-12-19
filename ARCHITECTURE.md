@@ -93,7 +93,7 @@ owo-back/
 │   │   ├── FlowSteps.tsx               step bar: statement → columns → results → claim
 │   │   ├── BackButton.tsx              purple back button at the top left of every step after the first
 │   │   ├── useStepHistory.ts           steps in browser history: the phone back gesture and the back button go one step back; in-page anchors keep the step
-│   │   ├── SiteFooter.tsx              receipt, disclaimer, source code and CBN links, large shimmering wordmark
+│   │   ├── SiteFooter.tsx              disclaimer, visit receipt, rule and project link columns
 │   │   ├── VisitReceipt.tsx            receipt for the visit: time on the page, fees banks earned meanwhile, charges checked, owed
 │   │   └── offline.ts                  registers the service worker, reports when the app works offline
 │   ├── domain/
@@ -152,18 +152,19 @@ owo-back/
 │   │   └── normalize.ts                RawTable + ColumnMapping → Transaction[]
 │   ├── features/
 │   │   ├── upload/
-│   │   │   ├── UploadScreen.tsx        home: hero, drop zone, alert checker, how it works, myth or fact, rules, questions
+│   │   │   ├── UploadScreen.tsx        home as six numbered sheets: hero with Fig. 1 and the file input, then the sections below
 │   │   │   ├── UnlockForm.tsx          password form for locked PDFs
 │   │   │   ├── FeeTicker.tsx           live counter: bank fees earned since the page opened
-│   │   │   ├── HeroStatement.tsx       sample statement checked line by line: counter, stamps with the rule, running total, replay
-│   │   │   ├── BigNumbers.tsx          three numbers that count up when scrolled into view, with sources
-│   │   │   ├── MythOrFact.tsx          eight flip cards: guess myth or fact, the back shows the rule and its link
+│   │   │   ├── HeroFigure.tsx          Fig. 1 schematic: statement sources → Owo Back → result, rows checked one by one, measured wires, replay
+│   │   │   ├── ProblemSheet.tsx        sheet 2: the problem, without/with comparison, three sourced numbers
+│   │   │   ├── HowItWorks.tsx          sheet 3: the four steps with a note from the sample
+│   │   │   ├── MythOrFact.tsx          sheet 6: eight flip cards, the back shows the rule and its link
 │   │   │   ├── myths.ts                claims, answers and the source of each
 │   │   │   ├── samples.ts              the three sample statements: file, type and account type
-│   │   │   ├── RuleBook.tsx            every check with its rule and a link to the CBN section
+│   │   │   ├── RuleBook.tsx            sheet 4: table of every check, its rule and the CBN section
 │   │   │   └── UploadFaq.tsx           short questions and answers
 │   │   ├── alerts/
-│   │   │   ├── AlertChecker.tsx        paste alerts, verdict per alert, total that may be owed
+│   │   │   ├── AlertChecker.tsx        sheet 5: paste alerts, verdict per alert, total that may be owed
 │   │   │   ├── judgeAlerts.ts          audit of the pasted alerts → one verdict each with its rule
 │   │   │   └── sampleAlerts.ts         seven sample alerts in three bank formats
 │   │   ├── mapping/
@@ -192,9 +193,11 @@ owo-back/
 │   │   └── share/
 │   │       └── ShareCard.tsx           PNG for X, amount only
 │   └── ui/
-│       ├── theme.css                   tokens: lavender page, deep purple header and actions, red only for overcharges
+│       ├── theme.css                   tokens: drawing-sheet page and graph paper, ink lines, purple actions, red only for overcharges; IBM Plex Sans and Mono
 │       ├── Button.tsx
-│       ├── Paper.tsx                   white card
+│       ├── Paper.tsx                   white panel with an ink border
+│       ├── SheetHeader.tsx             section label, rule line and sheet number
+│       ├── ExternalIcon.tsx            arrow for links that open another site
 │       ├── Stamp.tsx                   rubber-stamp label with ink texture, optional haptic thump
 │       ├── haptics.ts                  short vibration on phones that support it, off with reduced motion
 │       ├── CountUp.tsx                 number that counts from its last value to the new one
@@ -323,6 +326,6 @@ interface ReadError { problem: ReadProblem; message: string }
 | PDF output | jsPDF |
 | Share image | html-to-image |
 | Tests | Vitest |
-| Fonts | Archivo — self-hosted via Fontsource |
+| Fonts | IBM Plex Sans and IBM Plex Mono — self-hosted via Fontsource |
 | Hosting | Vercel (production, deploys every push to main); GitHub Pages via GitHub Actions as a mirror |
 | Offline | Generated service worker, web app manifest |

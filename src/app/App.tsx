@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { UploadScreen } from '../features/upload/UploadScreen.tsx';
+import { ExternalIcon } from '../ui/ExternalIcon.tsx';
 import { Logo } from '../ui/Logo.tsx';
 import { BackButton } from './BackButton.tsx';
 import { FlowSteps } from './FlowSteps.tsx';
@@ -8,6 +9,16 @@ import { useOfflineReady } from './offline.ts';
 import { SiteFooter } from './SiteFooter.tsx';
 import { useAuditFlow } from './useAuditFlow.ts';
 import { BACK_LABEL, useStepHistory } from './useStepHistory.ts';
+
+const SOURCE_URL = 'https://github.com/akxmaks/Owo-Back';
+const SECTION_LINKS = [
+  { href: '#how', label: 'How it works' },
+  { href: '#rules', label: 'Rules' },
+  { href: '#alerts', label: 'Debit alerts' },
+  { href: '#myths', label: 'Myth or fact' },
+];
+const HEADER_ACTION =
+  'inline-flex h-9 shrink-0 items-center gap-2 rounded-[3px] bg-flag-wash px-3 text-sm font-medium text-flag ring-1 ring-flag/35 transition-colors hover:bg-flag hover:text-paper disabled:opacity-60';
 
 const loadMapping = () => import('../features/mapping/MappingScreen.tsx');
 const loadAudit = () => import('../features/audit/AuditScreen.tsx');
@@ -61,23 +72,45 @@ export function App() {
   }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="on-field bg-[linear-gradient(100deg,var(--color-field-deep),var(--color-field)_55%,var(--color-field-bright))] pt-[env(safe-area-inset-top)]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-[max(1.25rem,env(safe-area-inset-left))] py-4 sm:px-8">
-          <Logo />
-          {showRestart && (
-            <button
-              type="button"
-              onClick={flow.restart}
-              className="rounded-md text-sm font-medium text-mint underline-offset-4 hover:underline"
-            >
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
+      <header className="sticky top-0 z-40 border-b border-rule bg-paper/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-[max(1.25rem,env(safe-area-inset-left))] sm:px-8 2xl:max-w-[86rem]">
+          <div className="flex min-w-0 items-center gap-8">
+            <button type="button" onClick={flow.restart} aria-label="Owo Back, start page" className="rounded-[2px]">
+              <Logo />
+            </button>
+            {flow.step === 'upload' && (
+              <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-ink-soft md:flex">
+                {SECTION_LINKS.map((link) => (
+                  <a key={link.href} href={link.href} className="hover:text-ink">
+                    {link.label}
+                  </a>
+                ))}
+                <a href={SOURCE_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-ink">
+                  Source
+                  <ExternalIcon />
+                </a>
+              </nav>
+            )}
+          </div>
+          {showRestart ? (
+            <button type="button" onClick={flow.restart} className={HEADER_ACTION}>
               Check another statement
             </button>
+          ) : (
+            flow.step === 'upload' && (
+              <button type="button" disabled={flow.busy} onClick={() => flow.openSample('shop')} className={HEADER_ACTION}>
+                <svg aria-hidden viewBox="0 0 16 16" className="size-4">
+                  <path d="M4 2.5h5.5L12 5v8.5H4z M9.5 2.5V5H12 M6 8h4M6 10.5h4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                </svg>
+                Try the sample
+              </button>
+            )
           )}
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pt-8 sm:px-8 sm:pt-12">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pt-8 sm:px-8 sm:pt-10 2xl:max-w-[86rem]">
         {flow.step !== 'upload' && (
           <div className="mb-8 flex max-w-3xl items-center gap-3 sm:mb-10 sm:gap-5">
             <BackButton label={BACK_LABEL[flow.step]} onBack={goBack} />

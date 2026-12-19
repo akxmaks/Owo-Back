@@ -73,7 +73,14 @@ export function ChargesByMonth({ bars }: { bars: readonly MonthBar[] }) {
       </div>
 
       <div ref={frame} className="relative mt-3">
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} width={WIDTH} height={HEIGHT} className="block w-full" role="img" aria-label="Bank charges by month, split into what may be owed and other charges">
+        <svg
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          width={WIDTH}
+          height={HEIGHT}
+          className="block w-full"
+          role="img"
+          aria-label="Bank charges by month, split into what may be owed and other charges"
+        >
           {ticks.map((tick) => (
             <g key={tick}>
               <line x1={PAD.left} x2={WIDTH - PAD.right} y1={y(tick)} y2={y(tick)} stroke="var(--color-rule)" strokeWidth={1} />
@@ -91,10 +98,7 @@ export function ChargesByMonth({ bars }: { bars: readonly MonthBar[] }) {
             return (
               <g key={bar.month} opacity={active === null || active === index ? 1 : 0.45}>
                 {bar.owedKobo > 0 && (
-                  <path
-                    d={topRounded(x, owedTop, BAR, y(0) - owedTop, otherHeight > 0.5 ? 0 : 4)}
-                    fill="var(--color-stamp)"
-                  />
+                  <path d={topRounded(x, owedTop, BAR, y(0) - owedTop, otherHeight > 0.5 ? 0 : 4)} fill="var(--color-stamp)" />
                 )}
                 {otherHeight > 0.5 && <path d={topRounded(x, feesTop, BAR, otherHeight, 4)} fill="var(--color-context)" />}
                 {index % labelEvery === 0 && (
@@ -144,14 +148,14 @@ export function ChargesByMonth({ bars }: { bars: readonly MonthBar[] }) {
 
         {activeBar && active !== null && (
           <div
-            className="pointer-events-none absolute top-0 z-10 w-max rounded-md bg-ink px-3 py-2 text-xs text-paper shadow-lg"
+            className="pointer-events-none absolute top-0 z-10 w-max rounded-[3px] bg-ink px-3 py-2 text-xs text-paper shadow-lg"
             style={{ left: `${((PAD.left + (active + 0.5) * slot) / WIDTH) * 100}%`, transform: 'translateX(-50%)' }}
           >
             <p className="font-semibold">
               {monthLabel(activeBar.month)} {activeBar.month.slice(0, 4)}
             </p>
-            <p className="tabular">Charges {formatNaira(activeBar.feesKobo)}</p>
-            <p className="tabular">May be owed {formatNaira(activeBar.owedKobo)}</p>
+            <p className="mono">Charges {formatNaira(activeBar.feesKobo)}</p>
+            <p className="mono">May be owed {formatNaira(activeBar.owedKobo)}</p>
           </div>
         )}
       </div>

@@ -41,7 +41,10 @@ export function Listbox({ title, labelledBy, value, options, tone, onChange }: L
   const list = useRef<HTMLUListElement>(null);
   const sheet = useMediaQuery(PHONE);
   const [open, setOpen] = useState(false);
-  const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const selectedIndex = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
   const [active, setActive] = useState(selectedIndex);
   const selected = options.find((option) => option.value === value) ?? options[0]!;
 
@@ -129,7 +132,7 @@ export function Listbox({ title, labelledBy, value, options, tone, onChange }: L
             aria-selected={isSelected}
             onPointerEnter={(event) => event.pointerType === 'mouse' && setActive(index)}
             onClick={() => choose(index)}
-            className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 ${sheet ? 'py-3.5' : 'py-2.5'} ${
+            className={`flex cursor-pointer items-start gap-3 rounded-[3px] px-3 ${sheet ? 'py-3.5' : 'py-2.5'} ${
               index === active ? 'bg-flag-wash' : ''
             }`}
           >
@@ -140,7 +143,9 @@ export function Listbox({ title, labelledBy, value, options, tone, onChange }: L
               <span className={`block truncate ${isSelected ? 'font-semibold text-flag' : 'font-medium text-ink'}`}>{option.label}</span>
               {option.detail && <span className="block truncate text-sm text-ink-soft">{option.detail}</span>}
             </span>
-            {option.badge && <span className="shrink-0 rounded-full bg-flag px-2 py-0.5 text-[0.7rem] font-semibold text-paper">{option.badge}</span>}
+            {option.badge && (
+              <span className="shrink-0 rounded-[2px] bg-flag px-2 py-0.5 text-[0.7rem] font-semibold text-paper">{option.badge}</span>
+            )}
           </li>
         );
       })}
@@ -157,14 +162,16 @@ export function Listbox({ title, labelledBy, value, options, tone, onChange }: L
         aria-labelledby={`${labelledBy} ${id}-value`}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onButtonKey}
-        className={`flex min-h-12 w-full min-w-0 items-center gap-3 rounded-lg border bg-paper py-2.5 pl-3.5 pr-3 text-left transition-shadow hover:shadow-[0_0_0_4px_var(--color-flag-wash)] ${TONE_CLASS[tone]} ${open ? 'shadow-[0_0_0_4px_var(--color-flag-wash)]' : ''}`}
+        className={`flex min-h-12 w-full min-w-0 items-center gap-3 rounded-[3px] border bg-paper py-2.5 pl-3.5 pr-3 text-left transition-shadow hover:shadow-[0_0_0_4px_var(--color-flag-wash)] ${TONE_CLASS[tone]} ${open ? 'shadow-[0_0_0_4px_var(--color-flag-wash)]' : ''}`}
       >
         <span id={`${id}-value`} className="min-w-0 flex-1">
           <span className="block truncate font-medium">{selected.label}</span>
           {selected.detail && <span className="block truncate text-sm text-ink-soft">{selected.detail}</span>}
         </span>
         {selected.badge && tone === 'picked' && (
-          <span className="hidden shrink-0 rounded-full bg-flag-wash px-2 py-0.5 text-xs font-semibold text-flag sm:inline">{selected.badge}</span>
+          <span className="hidden shrink-0 rounded-[2px] bg-flag-wash px-2 py-0.5 text-xs font-semibold text-flag sm:inline">
+            {selected.badge}
+          </span>
         )}
         <svg aria-hidden viewBox="0 0 16 16" className={`size-4 shrink-0 text-flag transition-transform ${open ? 'rotate-180' : ''}`}>
           <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -194,7 +201,7 @@ export function Listbox({ title, labelledBy, value, options, tone, onChange }: L
               <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-rule" />
               <div className="flex items-center justify-between px-5 pb-2 pt-3">
                 <p className="text-lg font-bold">{title}</p>
-                <button type="button" onClick={close} className="min-h-10 rounded-full px-3 text-sm font-semibold text-flag">
+                <button type="button" onClick={close} className="min-h-10 rounded-[3px] px-3 text-sm font-semibold text-flag">
                   Done
                 </button>
               </div>
@@ -209,7 +216,7 @@ export function Listbox({ title, labelledBy, value, options, tone, onChange }: L
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14 }}
-            className="absolute inset-x-0 top-full z-30 mt-2 origin-top rounded-xl border border-rule bg-paper shadow-[0_18px_40px_-12px_rgb(30_22_90/0.35)]"
+            className="absolute inset-x-0 top-full z-30 mt-2 origin-top rounded-[3px] border border-line bg-paper shadow-[0_18px_40px_-12px_rgb(30_22_90/0.35)]"
           >
             {optionList}
           </motion.div>
