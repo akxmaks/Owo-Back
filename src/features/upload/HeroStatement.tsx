@@ -1,5 +1,5 @@
-import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { Stamp } from '../../ui/Stamp.tsx';
 
 type Mark = 'overcharge' | 'query';
@@ -27,18 +27,20 @@ const STEP_MS = 650;
 export function HeroStatement() {
   const reduceMotion = useReducedMotion();
   const [shown, setShown] = useState(reduceMotion ? MARKED.length : 0);
+  const figure = useRef<HTMLElement>(null);
+  const inView = useInView(figure, { once: true, amount: 0.4 });
 
   useEffect(() => {
-    if (reduceMotion || shown >= MARKED.length) return;
+    if (reduceMotion || !inView || shown >= MARKED.length) return;
     const timer = window.setTimeout(() => setShown((count) => count + 1), shown === 0 ? 900 : STEP_MS);
     return () => window.clearTimeout(timer);
-  }, [shown, reduceMotion]);
+  }, [shown, reduceMotion, inView]);
 
   const stamped = new Set(MARKED.slice(0, shown));
   const done = shown >= MARKED.length;
 
   return (
-    <figure className="relative lg:pt-4" aria-label="Example: charges on a sample statement get stamped">
+    <figure ref={figure} className="relative lg:pt-4" aria-label="Example: charges on a sample statement get stamped">
       <div className="relative overflow-hidden rounded-xl border border-rule bg-paper paper-shadow lg:rotate-[-1.5deg]">
         <div className="flex items-center justify-between border-b border-rule px-5 py-3">
           <span className="text-sm font-semibold">Demo Bank statement</span>
