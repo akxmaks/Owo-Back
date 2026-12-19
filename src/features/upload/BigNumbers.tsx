@@ -34,7 +34,7 @@ const NUMBERS: readonly BigNumber[] = [
 
 export function BigNumbers() {
   const band = useRef<HTMLElement>(null);
-  const inView = useInView(band, { once: true, amount: 0.5 });
+  const inView = useInView(band, { once: true, amount: 0.25 });
 
   return (
     <section ref={band} aria-label="Numbers behind Owo Back" className="on-field relative overflow-hidden rounded-2xl field-glow px-6 py-10 text-paper sm:px-10 sm:py-12">
