@@ -35,7 +35,7 @@ export function HowItWorks() {
 
   return (
     <section id="how" aria-labelledby="how-title" className="scroll-mt-20">
-      <SheetHeader label="How it works" sheet={3} total={6} />
+      <SheetHeader label="How it works" sheet={3} total={8} />
       <h2 id="how-title" className="mt-8 max-w-[22ch] text-[clamp(1.75rem,3.6vw,2.6rem)] leading-[1.12] tracking-[-0.02em]">
         From a statement to a complaint in four steps
       </h2>

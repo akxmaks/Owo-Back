@@ -95,6 +95,7 @@ owo-back/
 │   │   ├── useStepHistory.ts           steps in browser history: the phone back gesture and the back button go one step back; in-page anchors keep the step
 │   │   ├── SiteFooter.tsx              disclaimer, visit receipt, rule and project link columns
 │   │   ├── SheetFrame.tsx              drawing-sheet border on wide screens: zones A–H and 1–6, the pointer's zone is marked
+│   │   ├── homeChrome.tsx              scroll ruler, current section in the menu, back-to-top button, tab title while away
 │   │   ├── TitleBlock.tsx              title block under each step: sheet, file, period, counts, amount owed
 │   │   ├── VisitReceipt.tsx            receipt for the visit: time on the page, fees banks earned meanwhile, charges checked, owed
 │   │   └── offline.ts                  registers the service worker, reports when the app works offline
@@ -113,6 +114,7 @@ owo-back/
 │   │   ├── rules/
 │   │   │   ├── rule.ts                 Rule and AuditContext types
 │   │   │   ├── sources.ts              CBN guide sections, links and effective dates
+│   │   │   ├── transferCost.ts         the most a bank may take for one transfer on a date: fee band, VAT, stamp duty
 │   │   │   ├── helpers.ts              fee filters, VAT share, finding builder
 │   │   │   ├── ruleSet.ts              every active rule; each rule knows its own dates
 │   │   │   └── checks/
@@ -160,13 +162,16 @@ owo-back/
 │   │   │   ├── HeroFigure.tsx          Fig. 1 schematic run in stages: source picked, wire drawn with a moving dot, engine ping, rows checked one by one, replay
 │   │   │   ├── ProblemSheet.tsx        sheet 2: the problem, without/with comparison, three sourced numbers
 │   │   │   ├── HowItWorks.tsx          sheet 3: the four steps with a note from the sample
-│   │   │   ├── MythOrFact.tsx          sheet 6: eight flip cards, the back shows the rule and its link
+│   │   │   ├── MythOrFact.tsx          sheet 8: eight flip cards, the back shows the rule and its link
 │   │   │   ├── myths.ts                claims, answers and the source of each
 │   │   │   ├── samples.ts              the three sample statements: file, type and account type
 │   │   │   ├── RuleBook.tsx            sheet 4: table of every check, its rule and the CBN section
+│   │   │   ├── RuleTimeline.tsx        sheet 5: dates of the rule changes with a marker for today
+│   │   │   ├── FeeCalculator.tsx       sheet 6: one transfer checked by hand against the rule of its date
+│   │   │   ├── HeroCrosshair.tsx       crosshair with coordinates over the hero drawing on a computer
 │   │   │   └── UploadFaq.tsx           short questions and answers
 │   │   ├── alerts/
-│   │   │   ├── AlertChecker.tsx        sheet 5: paste alerts, verdict per alert, total that may be owed
+│   │   │   ├── AlertChecker.tsx        sheet 7: paste alerts, verdict per alert, total that may be owed
 │   │   │   ├── judgeAlerts.ts          audit of the pasted alerts → one verdict each with its rule
 │   │   │   └── sampleAlerts.ts         seven sample alerts in three bank formats
 │   │   ├── mapping/
@@ -200,6 +205,7 @@ owo-back/
 │       ├── Paper.tsx                   white panel with an ink border
 │       ├── SheetHeader.tsx             section label, rule line that draws in, sheet number
 │       ├── useSheet.ts                 starts a section's draw-in animations once it scrolls into view
+│       ├── LagosClock.tsx              time in Lagos for the first sheet
 │       ├── ExternalIcon.tsx            arrow for links that open another site
 │       ├── Stamp.tsx                   rubber-stamp label with ink texture, optional haptic thump
 │       ├── haptics.ts                  short vibration on phones that support it, off with reduced motion
@@ -210,7 +216,7 @@ owo-back/
 │       ├── useMediaQuery.ts            phone, desktop and touch queries
 │       └── Logo.tsx
 └── tests/
-    ├── domain/                         rules, audit, money, classify, linkFees, reversals, claim, recap, facts
+    ├── domain/                         rules, audit, money, classify, linkFees, reversals, claim, recap, facts, transfer cost
     └── parsing/                        values, columns, HTML/XML tables, pasted alerts and their verdicts, the persona samples, and the full PDF/CSV pipeline on the demo statement
 ```
 

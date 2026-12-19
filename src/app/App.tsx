@@ -5,6 +5,7 @@ import { ExternalIcon } from '../ui/ExternalIcon.tsx';
 import { Logo } from '../ui/Logo.tsx';
 import { BackButton } from './BackButton.tsx';
 import { FlowSteps } from './FlowSteps.tsx';
+import { BackToTop, ScrollRuler, useActiveSection, useAwayTitle } from './homeChrome.tsx';
 import { useOfflineReady } from './offline.ts';
 import { SheetFrame } from './SheetFrame.tsx';
 import { SiteFooter } from './SiteFooter.tsx';
@@ -14,11 +15,13 @@ import { BACK_LABEL, useStepHistory } from './useStepHistory.ts';
 
 const SOURCE_URL = 'https://github.com/akxmaks/Owo-Back';
 const SECTION_LINKS = [
-  { href: '#how', label: 'How it works' },
-  { href: '#rules', label: 'Rules' },
-  { href: '#alerts', label: 'Debit alerts' },
-  { href: '#myths', label: 'Myth or fact' },
+  { id: 'how', label: 'How it works' },
+  { id: 'rules', label: 'Rules' },
+  { id: 'fees', label: 'Fee check' },
+  { id: 'alerts', label: 'Debit alerts' },
+  { id: 'myths', label: 'Myth or fact' },
 ];
+const SECTION_IDS = SECTION_LINKS.map((link) => link.id);
 const HEADER_ACTION =
   'inline-flex h-9 shrink-0 items-center gap-2 rounded-[3px] bg-flag-wash px-3 text-sm font-medium text-flag ring-1 ring-flag/35 transition-colors hover:bg-flag hover:text-paper disabled:opacity-60';
 
@@ -62,6 +65,8 @@ export function App() {
   const flow = useAuditFlow();
   const offlineReady = useOfflineReady();
   const goBack = useStepHistory(flow.step, flow.showStep);
+  const activeSection = useActiveSection(flow.step === 'upload' ? SECTION_IDS : []);
+  useAwayTitle();
   const showRestart = flow.step === 'audit' || flow.step === 'claim';
 
   useEffect(() => {
@@ -82,9 +87,16 @@ export function App() {
               <Logo />
             </button>
             {flow.step === 'upload' && (
-              <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-ink-soft md:flex">
+              <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-ink-soft lg:flex">
                 {SECTION_LINKS.map((link) => (
-                  <a key={link.href} href={link.href} className="hover:text-ink">
+                  <a
+                    key={link.id}
+                    href={`#${link.id}`}
+                    aria-current={activeSection === link.id ? 'location' : undefined}
+                    className={`underline-offset-[6px] transition-colors hover:text-ink ${
+                      activeSection === link.id ? 'text-ink underline decoration-flag decoration-2' : ''
+                    }`}
+                  >
                     {link.label}
                   </a>
                 ))}
@@ -110,6 +122,7 @@ export function App() {
             )
           )}
         </div>
+        {flow.step === 'upload' && <ScrollRuler />}
       </header>
 
       <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pt-8 sm:px-8 sm:pt-10 2xl:max-w-[86rem]">
@@ -172,6 +185,7 @@ export function App() {
         <SiteFooter audit={flow.audit} />
       </div>
       <SheetFrame />
+      {flow.step === 'upload' && <BackToTop />}
     </div>
   );
 }

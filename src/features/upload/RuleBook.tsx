@@ -55,7 +55,7 @@ export function RuleBook() {
 
   return (
     <section id="rules" aria-labelledby="rulebook-title" className="scroll-mt-20">
-      <SheetHeader label="What it checks" sheet={4} total={6} />
+      <SheetHeader label="What it checks" sheet={4} total={8} />
       <h2 id="rulebook-title" className="mt-8 max-w-[22ch] text-[clamp(1.75rem,3.6vw,2.6rem)] leading-[1.12] tracking-[-0.02em]">
         Every charge, checked against the rule of its day
       </h2>

@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertChecker } from '../alerts/AlertChecker.tsx';
 import { Button } from '../../ui/Button.tsx';
+import { LagosClock } from '../../ui/LagosClock.tsx';
 import { SheetHeader } from '../../ui/SheetHeader.tsx';
 import { TOUCH, useMediaQuery } from '../../ui/useMediaQuery.ts';
 import { FeeTicker } from './FeeTicker.tsx';
 import { HeroFigure } from './HeroFigure.tsx';
+import { FeeCalculator } from './FeeCalculator.tsx';
+import { HeroCrosshair } from './HeroCrosshair.tsx';
 import { HowItWorks } from './HowItWorks.tsx';
 import { MythOrFact } from './MythOrFact.tsx';
 import { ProblemSheet } from './ProblemSheet.tsx';
 import { SAMPLES, type SampleId } from './samples.ts';
 import { RuleBook } from './RuleBook.tsx';
+import { RuleTimeline } from './RuleTimeline.tsx';
 import { UnlockForm, type LockedInfo } from './UnlockForm.tsx';
 import { UploadFaq } from './UploadFaq.tsx';
 
@@ -77,7 +81,8 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
           aria-hidden
           className="graph-paper absolute inset-y-0 -top-8 left-1/2 -z-10 w-screen -translate-x-1/2 border-b border-rule sm:-top-10"
         />
-        <SheetHeader label="For every Nigerian bank account" sheet={1} total={6} />
+        <HeroCrosshair />
+        <SheetHeader label="For every Nigerian bank account" sheet={1} total={8} aside={<LagosClock />} />
         <h1 id="hero-title" className="mt-8 text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.06] tracking-[-0.025em]">
           Your bank may owe you money.
           <br className="hidden sm:block" /> Check each charge against CBN rules.
@@ -200,6 +205,8 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
       <ProblemSheet />
       <HowItWorks />
       <RuleBook />
+      <RuleTimeline />
+      <FeeCalculator />
       <AlertChecker
         onCheckStatement={() => {
           window.scrollTo({ top: 0, behavior: 'smooth' });

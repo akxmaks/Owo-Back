@@ -24,7 +24,16 @@ interface StampProps {
   className?: string;
 }
 
-export function Stamp({ label, tone = 'overcharge', size = 'sm', rotate = -7, animate = true, inkTexture = true, haptic = false, className = '' }: StampProps) {
+export function Stamp({
+  label,
+  tone = 'overcharge',
+  size = 'sm',
+  rotate = -7,
+  animate = true,
+  inkTexture = true,
+  haptic = false,
+  className = '',
+}: StampProps) {
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {

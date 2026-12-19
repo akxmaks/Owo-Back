@@ -38,6 +38,7 @@ Built for **Zura Hack: Beta Edition**, Fintech and payments track.
 5. **Prepares the claim.** A complaint letter (PDF), the evidence (CSV), a 30-day reminder for your calendar, and the CBN escalation address. Banks must resolve complaints on excess charges within 30 days; after that you can write to the [CBN Consumer Protection Department](https://www.cbn.gov.ng/FinInc/FinLit/LodgeComplaint.html).
 
 6. **Checks a single alert.** No statement at hand? Paste one or more debit or credit alerts from your bank, as SMS or email text. Each alert gets its own verdict: may be owed, within the limit, ask your bank, or what is missing to check it (for example the alert for the transfer behind a fee). Labelled multi-line alerts, one-line alerts and app notifications are all read; balances and account numbers are ignored.
+7. **Checks one transfer by hand.** Type the amount, the date and what the bank took. You see the transfer fee band of the guide in force that day, the VAT, the stamp duty, the most the bank may take in total, and how much more it took, with the CBN section.
 
 Owo Back never says a bank broke the law. It says "possible overcharge", "duplicate" or "worth checking", always with the rule.
 
@@ -47,6 +48,8 @@ Owo Back never says a bank broke the law. It says "possible overcharge", "duplic
 - Installable on a phone, works offline, and the PDF password never leaves the device.
 - "Myth or fact?": eight flip cards about bank charges in Nigeria. Guess, flip, and read the rule behind each answer.
 - On phones that support it, the overcharged stamp lands with a short vibration.
+- A timeline of the rule changes Owo Back uses (2020 guide, the levy moving from receiver to sender, the 2026 guide, the Senate audit, the end of account maintenance in 2027), with a marker for today and a source for each.
+- Small details: a scroll ruler under the header and the current section marked in the menu, Lagos time on the first sheet, a crosshair with coordinates over the drawing on a computer, a back-to-top button, and a browser tab that counts the bank fees earned while you were away.
 - The home page is laid out like a technical drawing: numbered sheets on graph paper, and Fig. 1, a diagram that runs in stages: the statement travels down the wire, the engine lights up, then each row is checked with a running total. Lines and rows draw in as you scroll, and "Run again" replays the figure. Each step ends with a title block, like the corner of a drawing, and wide screens get a sheet border with zone letters. At the bottom, a receipt for your visit counts what the banks earned while you were reading.
 - Every step after the first has a back button at the top left, and the phone's back gesture goes one step back instead of leaving the site. Returning to the results doesn't replay the scan.
 - Fast first load: the columns, results and claim screens load only when needed and are fetched quietly while you read the home page.

@@ -105,7 +105,7 @@ export function AlertChecker({ onCheckStatement }: AlertCheckerProps) {
 
   return (
     <section id="alerts" aria-labelledby="alerts-title" className="scroll-mt-20">
-      <SheetHeader label="Debit alerts" sheet={5} total={6} />
+      <SheetHeader label="Debit alerts" sheet={7} total={8} />
       <div className="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-14">
         <div className="min-w-0 lg:sticky lg:top-20">
           <h2 id="alerts-title" className="text-[clamp(1.75rem,3.6vw,2.6rem)] leading-[1.12] tracking-[-0.02em]">

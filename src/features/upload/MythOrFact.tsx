@@ -93,7 +93,7 @@ export function MythOrFact() {
 
   return (
     <section id="myths" aria-labelledby="myths-title" className="scroll-mt-20">
-      <SheetHeader label="Myth or fact" sheet={6} total={6} />
+      <SheetHeader label="Myth or fact" sheet={8} total={8} />
       <div className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div>
           <h2 id="myths-title" className="text-[clamp(1.75rem,3.6vw,2.6rem)] leading-[1.12] tracking-[-0.02em]">

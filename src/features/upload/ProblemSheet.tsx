@@ -55,7 +55,7 @@ export function ProblemSheet() {
 
   return (
     <section aria-labelledby="problem-title" className="scroll-mt-20">
-      <SheetHeader label="The problem" sheet={2} total={6} />
+      <SheetHeader label="The problem" sheet={2} total={8} />
       <h2 id="problem-title" className="mt-8 text-[clamp(1.75rem,3.6vw,2.6rem)] leading-[1.12] tracking-[-0.02em]">
         The charges are in your statement.
         <br className="hidden sm:block" /> The rules are in a CBN PDF.

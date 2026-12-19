@@ -180,6 +180,12 @@
   }
 }
 
+@keyframes clock-colon {
+  50% {
+    opacity: 0.2;
+  }
+}
+
 @keyframes hatch-run {
   to {
     background-position: 8.485px 0;
