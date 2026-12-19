@@ -1,7 +1,8 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { SheetHeader } from '../../ui/SheetHeader.tsx';
 import { Stamp } from '../../ui/Stamp.tsx';
+import { useSheet, vars } from '../../ui/useSheet.ts';
 import { MYTHS, type Myth, type MythAnswer } from './myths.ts';
 
 interface MythCardProps {
@@ -19,7 +20,10 @@ function MythCard({ myth, number, guess, onGuess }: MythCardProps) {
   const right = guess === myth.answer;
 
   return (
-    <li className="relative h-[17.5rem] w-[82%] shrink-0 snap-center [perspective:1200px] sm:w-auto">
+    <li
+      className="arrive relative h-[17.5rem] w-[82%] shrink-0 snap-center [perspective:1200px] sm:w-auto"
+      style={vars({ '--i': number - 1, '--step': '80ms', '--d': '460ms' })}
+    >
       <motion.div
         className="relative h-full w-full [transform-style:preserve-3d]"
         initial={false}
@@ -84,6 +88,8 @@ export function MythOrFact() {
   const answered = Object.keys(guesses).length;
   const right = MYTHS.filter((myth, index) => guesses[index] === myth.answer).length;
   const done = answered === MYTHS.length;
+  const cards = useRef<HTMLOListElement>(null);
+  const cardsClass = useSheet(cards, 0.25);
 
   return (
     <section id="myths" aria-labelledby="myths-title" className="scroll-mt-20">
@@ -106,7 +112,10 @@ export function MythOrFact() {
           )}
         </p>
       </div>
-      <ol className="-mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+      <ol
+        ref={cards}
+        className={`-mx-5 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 ${cardsClass}`}
+      >
         {MYTHS.map((myth, index) => (
           <MythCard
             key={myth.claim}

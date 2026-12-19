@@ -148,12 +148,92 @@
   }
 }
 
-@keyframes wire-flow {
-  to {
-    stroke-dashoffset: -22;
+@keyframes sheet-draw-x {
+  from {
+    scale: 0 1;
   }
 }
 
-.wire-flow {
-  animation: wire-flow 0.8s linear infinite;
+@keyframes sheet-draw-y {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes sheet-pop {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes sheet-arrive {
+  from {
+    opacity: 0;
+    translate: -8px 0;
+  }
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hatch-run {
+  to {
+    background-position: 8.485px 0;
+  }
+}
+
+@utility hatch {
+  background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.32) 0 2px, transparent 2px 6px);
+  animation: hatch-run 0.5s linear infinite;
+}
+
+@layer components {
+  .sheet :is(.draw-x, .draw-y, .pop, .arrive, .fade) {
+    animation-duration: var(--d, 520ms);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+    animation-fill-mode: both;
+    animation-delay: calc(var(--i, 0) * var(--step, 90ms) + var(--at, 0ms));
+    animation-play-state: paused;
+  }
+
+  .sheet .draw-x {
+    transform-origin: 0 50%;
+    animation-name: sheet-draw-x;
+  }
+
+  .sheet .draw-y {
+    transform-origin: 50% 0;
+    animation-name: sheet-draw-y;
+  }
+
+  .sheet .pop {
+    animation-name: sheet-pop;
+  }
+
+  .sheet .arrive {
+    animation-name: sheet-arrive;
+  }
+
+  .sheet .fade {
+    animation-name: sheet-fade;
+  }
+
+  .sheet.sheet-on :is(.draw-x, .draw-y, .pop, .arrive, .fade) {
+    animation-play-state: running;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet :is(.draw-x, .draw-y, .pop, .arrive, .fade) {
+      animation: none !important;
+    }
+  }
+
+  @media print {
+    .sheet :is(.draw-x, .draw-y, .pop, .arrive, .fade) {
+      animation: none !important;
+    }
+  }
 }

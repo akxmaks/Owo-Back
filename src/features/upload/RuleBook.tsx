@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { SOURCES } from '../../domain/rules/sources.ts';
 import { ExternalIcon } from '../../ui/ExternalIcon.tsx';
 import { SheetHeader } from '../../ui/SheetHeader.tsx';
+import { useSheet, vars } from '../../ui/useSheet.ts';
 
 interface RuleEntry {
   title: string;
@@ -48,6 +50,9 @@ const RULES: readonly RuleEntry[] = [
 ];
 
 export function RuleBook() {
+  const table = useRef<HTMLDivElement>(null);
+  const tableClass = useSheet(table, 0.15);
+
   return (
     <section id="rules" aria-labelledby="rulebook-title" className="scroll-mt-20">
       <SheetHeader label="What it checks" sheet={4} total={6} />
@@ -58,20 +63,25 @@ export function RuleBook() {
         The CBN Guide to Charges changed on 1 May 2026 and stamp duty moved to the sender on 1 January 2026. Every finding names the rule
         and links to the document.
       </p>
-      <div className="mt-10 border-t border-line">
+      <div ref={table} className={`mt-10 border-t border-line ${tableClass}`}>
         <div className="label-mono hidden grid-cols-[13rem_minmax(0,1fr)_12rem] gap-6 border-b border-rule py-3 text-ink-soft sm:grid">
           <span>Charge</span>
           <span>Rule</span>
           <span className="text-right">Source</span>
         </div>
         <dl>
-          {RULES.map((entry) => (
+          {RULES.map((entry, index) => (
             <div
               key={entry.title}
-              className="grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[13rem_minmax(0,1fr)_12rem] sm:items-baseline"
+              className="arrive grid gap-x-6 gap-y-1 border-b border-rule py-4 sm:grid-cols-[13rem_minmax(0,1fr)_12rem] sm:items-baseline"
+              style={vars({ '--i': index, '--step': '75ms', '--at': '150ms' })}
             >
               <dt className="flex items-center gap-2.5 font-medium">
-                <span aria-hidden className={`size-2 shrink-0 ${entry.review ? 'bg-query' : 'bg-flag'}`} />
+                <span
+                  aria-hidden
+                  className={`pop size-2 shrink-0 ${entry.review ? 'bg-query' : 'bg-flag'}`}
+                  style={vars({ '--i': index, '--step': '75ms', '--at': '330ms', '--d': '240ms' })}
+                />
                 {entry.title}
               </dt>
               <dd className="leading-relaxed text-ink-soft">{entry.rule}</dd>

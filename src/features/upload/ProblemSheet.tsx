@@ -5,6 +5,7 @@ import { SOURCES } from '../../domain/rules/sources.ts';
 import { CountUp } from '../../ui/CountUp.tsx';
 import { ExternalIcon } from '../../ui/ExternalIcon.tsx';
 import { SheetHeader } from '../../ui/SheetHeader.tsx';
+import { useSheet, vars } from '../../ui/useSheet.ts';
 
 const WITHOUT = [
   'Download the statement',
@@ -31,11 +32,17 @@ const NUMBERS = [
   { value: 0, format: (value: number) => `${value} bytes`, label: 'of your statement sent to any server', url: null },
 ];
 
-function Stop({ label, filled = false }: { label: string; filled?: boolean }) {
+function Stop({ label, filled = false, at }: { label: string; filled?: boolean; at: number }) {
   return (
     <li className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-2">
-      <span aria-hidden className={`size-3 shrink-0 border ${filled ? 'border-flag bg-flag' : 'border-line bg-paper'}`} />
-      <span className="text-sm text-ink">{label}</span>
+      <span
+        aria-hidden
+        className={`pop size-3 shrink-0 border ${filled ? 'border-flag bg-flag' : 'border-line bg-paper'}`}
+        style={vars({ '--at': `${at}ms`, '--d': '220ms' })}
+      />
+      <span className="arrive text-sm text-ink" style={vars({ '--at': `${at + 60}ms` })}>
+        {label}
+      </span>
     </li>
   );
 }
@@ -43,6 +50,8 @@ function Stop({ label, filled = false }: { label: string; filled?: boolean }) {
 export function ProblemSheet() {
   const numbers = useRef<HTMLDListElement>(null);
   const inView = useInView(numbers, { once: true, amount: 0.25 });
+  const track = useRef<HTMLDivElement>(null);
+  const trackClass = useSheet(track, 0.35);
 
   return (
     <section aria-labelledby="problem-title" className="scroll-mt-20">
@@ -56,15 +65,15 @@ export function ProblemSheet() {
         2026, and few people know which charge was allowed on which day.
       </p>
 
-      <div className="mt-10 border-y border-line">
+      <div ref={track} className={`mt-10 border-y border-line ${trackClass}`}>
         <div className="grid gap-5 border-b border-rule py-6 lg:grid-cols-[12rem_minmax(0,1fr)_13rem] lg:items-center lg:gap-8">
           <p className="label-mono text-ink-soft">Without Owo Back</p>
           <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-4">
-            {WITHOUT.map((label) => (
-              <Stop key={label} label={label} />
+            {WITHOUT.map((label, index) => (
+              <Stop key={label} label={label} at={index * 140} />
             ))}
           </ol>
-          <p>
+          <p className="fade" style={vars({ '--at': '900ms' })}>
             <span className="mono block text-[1.6rem] font-medium text-ink">6 steps</span>
             <span className="text-sm text-ink-soft">hours in Excel, two rule books</span>
           </p>
@@ -72,14 +81,19 @@ export function ProblemSheet() {
         <div className="grid gap-5 py-6 lg:grid-cols-[12rem_minmax(0,1fr)_13rem] lg:items-center lg:gap-8">
           <p className="label-mono text-flag">With Owo Back</p>
           <div className="flex items-center gap-3">
-            <Stop label="Your statement" filled />
+            <Stop label="Your statement" filled at={1100} />
             <div className="relative flex-1">
-              <span aria-hidden className="block h-px bg-flag" />
-              <span className="mono absolute left-1/2 top-1 -translate-x-1/2 whitespace-nowrap text-[0.72rem] text-flag">one check</span>
+              <span aria-hidden className="draw-x block h-px bg-flag" style={vars({ '--at': '1250ms', '--d': '700ms' })} />
+              <span
+                className="fade mono absolute left-1/2 top-1 -translate-x-1/2 whitespace-nowrap text-[0.72rem] text-flag"
+                style={vars({ '--at': '1600ms' })}
+              >
+                one check
+              </span>
             </div>
-            <Stop label="Letter ready" filled />
+            <Stop label="Letter ready" filled at={1900} />
           </div>
-          <p>
+          <p className="fade" style={vars({ '--at': '2050ms' })}>
             <span className="mono block text-[1.6rem] font-medium text-flag">1 upload</span>
             <span className="text-sm text-ink-soft">every charge, every rule, by date</span>
           </p>

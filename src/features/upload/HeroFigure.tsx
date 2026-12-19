@@ -28,39 +28,79 @@ const CALLOUTS = [
   'Each charge is checked on this device against the rule in force on its date.',
   'Charges that break a rule are stamped, with the CBN section. Here, ₦110.00.',
 ];
-const FIRST_MS = 700;
 const ROW_MS = 520;
 const MARK_MS = 720;
+const FIRST_ROW_MS = 260;
+const STAGE_MS = [0, 760, 620, 640];
+const PULSE_MS = 3800;
 
-function useChecking(trigger: RefObject<HTMLElement | null>) {
-  const reduceMotion = useReducedMotion();
+type Stage = 0 | 1 | 2 | 3 | 4 | 5;
+
+function useRun(trigger: RefObject<HTMLElement | null>) {
+  const reduceMotion = useReducedMotion() === true;
   const inView = useInView(trigger, { once: true, amount: 0.35 });
+  const visible = useInView(trigger, { amount: 0.2 });
+  const [stage, setStage] = useState<Stage>(reduceMotion ? 5 : 0);
   const [checked, setChecked] = useState(reduceMotion ? ROWS.length : 0);
   const [round, setRound] = useState(0);
+  const [pulse, setPulse] = useState(0);
 
   useEffect(() => {
-    if (reduceMotion || !inView || checked >= ROWS.length) return;
+    if (reduceMotion || !inView || stage >= 4) return;
+    const timer = window.setTimeout(() => setStage((stage + 1) as Stage), STAGE_MS[stage] ?? 0);
+    return () => window.clearTimeout(timer);
+  }, [stage, inView, reduceMotion]);
+
+  useEffect(() => {
+    if (reduceMotion || stage !== 4) return;
+    if (checked >= ROWS.length) {
+      const timer = window.setTimeout(() => setStage(5), 500);
+      return () => window.clearTimeout(timer);
+    }
     const previous = ROWS[checked - 1];
-    const wait = checked === 0 ? FIRST_MS : previous?.mark ? MARK_MS : ROW_MS;
+    const wait = checked === 0 ? FIRST_ROW_MS : previous?.mark ? MARK_MS : ROW_MS;
     const timer = window.setTimeout(() => setChecked((count) => count + 1), wait);
     return () => window.clearTimeout(timer);
-  }, [checked, reduceMotion, inView]);
+  }, [stage, checked, reduceMotion]);
+
+  useEffect(() => {
+    if (reduceMotion || stage !== 5 || !visible) return;
+    const timer = window.setInterval(() => setPulse((value) => value + 1), PULSE_MS);
+    return () => window.clearInterval(timer);
+  }, [stage, visible, reduceMotion]);
 
   return {
+    stage,
     checked,
     round,
-    running: inView && checked < ROWS.length && !reduceMotion,
+    pulse,
     replay: () => {
       setRound((value) => value + 1);
       setChecked(0);
+      setPulse(0);
+      setStage(0);
     },
   };
 }
 
-function Callout({ number, children, className = '' }: { number: number; children: ReactNode; className?: string }) {
+function Callout({
+  number,
+  lit = false,
+  children,
+  className = '',
+}: {
+  number: number;
+  lit?: boolean;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <p className={`flex gap-2.5 text-[0.92rem] leading-snug text-ink ${className}`}>
-      <span className="mono grid size-5 shrink-0 place-items-center rounded-full bg-ink text-[0.68rem] font-medium text-paper">
+      <span
+        className={`mono grid size-5 shrink-0 place-items-center rounded-full text-[0.68rem] font-medium text-paper transition-[background-color,box-shadow] duration-300 ${
+          lit ? 'bg-flag shadow-[0_0_0_4px_var(--color-flag-wash)]' : 'bg-ink'
+        }`}
+      >
         {number}
       </span>
       <span>{children}</span>
@@ -68,29 +108,64 @@ function Callout({ number, children, className = '' }: { number: number; childre
   );
 }
 
-function SourceBox({ label, selected }: { label: string; selected: boolean }) {
+function RadioDot({ selected, round, small = false }: { selected: boolean; round: number; small?: boolean }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <span
+      className={`grid ${small ? 'size-3' : 'size-3.5'} place-items-center rounded-full border transition-colors duration-300 ${
+        selected ? 'border-flag' : 'border-ink-soft'
+      }`}
+    >
+      {selected && (
+        <motion.span
+          key={round}
+          className={`${small ? 'size-1.5' : 'size-2'} rounded-full bg-flag`}
+          initial={reduceMotion ? false : { scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 600, damping: 22 }}
+        />
+      )}
+    </span>
+  );
+}
+
+function SourceBox({ label, selected, round }: { label: string; selected: boolean; round: number }) {
   return (
     <div
-      className={`flex h-12 items-center gap-3 border bg-paper px-4 text-[0.92rem] font-medium ${selected ? 'border-flag outline outline-1 outline-flag' : 'border-line'}`}
+      className={`flex h-12 items-center gap-3 border bg-paper px-4 text-[0.92rem] font-medium transition-[border-color,outline-color] duration-300 ${
+        selected ? 'border-flag outline outline-1 outline-flag' : 'border-line outline outline-1 outline-transparent'
+      }`}
     >
-      <span className={`grid size-3.5 place-items-center rounded-full border ${selected ? 'border-flag' : 'border-ink-soft'}`}>
-        {selected && <span className="size-2 rounded-full bg-flag" />}
-      </span>
+      <RadioDot selected={selected} round={round} />
       {label}
     </div>
   );
 }
 
-function EngineBox() {
+function EngineBox({ stage, round }: { stage: Stage; round: number }) {
+  const reduceMotion = useReducedMotion();
+  const reached = stage >= 2;
   return (
-    <div className="border border-flag bg-flag-wash/80 px-4 py-3 text-center">
+    <div
+      className={`relative border px-3 py-3 text-center transition-colors duration-500 ${reached ? 'border-flag bg-flag-wash/80' : 'border-line bg-paper'}`}
+    >
+      {reached && !reduceMotion && (
+        <motion.span
+          key={round}
+          aria-hidden
+          className="pointer-events-none absolute inset-0 border border-flag"
+          initial={{ opacity: 0.8, scaleX: 1, scaleY: 1 }}
+          animate={{ opacity: 0, scaleX: 1.08, scaleY: 1.45 }}
+          transition={{ duration: 0.9, ease: 'easeOut' }}
+        />
+      )}
       <p className="font-semibold text-flag">Owo Back</p>
-      <p className="mono mt-0.5 text-[0.7rem] text-ink-soft">CBN 2020 · 2026 · Tax Act</p>
+      <p className="mono mt-0.5 whitespace-nowrap text-[0.66rem] text-ink-soft">CBN 2020 · 2026 · Tax Act</p>
     </div>
   );
 }
 
-function ResultBox({ checked, round }: { checked: number; round: number }) {
+function ResultBox({ checked, round, running }: { checked: number; round: number; running: boolean }) {
   const reduceMotion = useReducedMotion();
   const done = checked >= ROWS.length;
   const owed = ROWS.slice(0, checked).reduce((sum, row) => sum + (row.owed ?? 0), 0);
@@ -152,7 +227,10 @@ function ResultBox({ checked, round }: { checked: number; round: number }) {
           />
         </div>
         <div className="mt-2 h-2 border border-line">
-          <div className="h-full bg-flag transition-[width] duration-300" style={{ width: `${(checked / ROWS.length) * 100}%` }} />
+          <div
+            className={`h-full bg-flag transition-[width] duration-300 ${running ? 'hatch' : ''}`}
+            style={{ width: `${(checked / ROWS.length) * 100}%` }}
+          />
         </div>
       </div>
     </div>
@@ -246,35 +324,131 @@ function useWires(figure: RefObject<HTMLDivElement | null>) {
   return wires;
 }
 
-const ACTIVE = new Set([0, 3]);
-const INACTIVE = new Set([1, 2]);
+const BASE_STROKE: Record<number, { color: string; dash?: string }> = {
+  0: { color: 'var(--color-context)' },
+  1: { color: 'var(--color-ink-soft)', dash: '4 4' },
+  2: { color: 'var(--color-ink-soft)', dash: '4 4' },
+  3: { color: 'var(--color-context)' },
+};
+const LEADERS = [4, 6, 5];
+const WIRE_DRAW = { 0: 0.62, 3: 0.55 } as const;
 
-function WireLayer({ wires, running }: { wires: Wires; running: boolean }) {
+function Bead({ d, duration, delay = 0 }: { d: string; duration: number; delay?: number }) {
+  const line = useRef<SVGPathElement>(null);
+  const dot = useRef<SVGGElement>(null);
+
+  useEffect(() => {
+    const path = line.current;
+    const node = dot.current;
+    if (!path || !node) return;
+    const total = path.getTotalLength();
+    const begin = performance.now() + delay;
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - begin) / duration));
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const point = path.getPointAtLength(eased * total);
+      node.setAttribute('transform', `translate(${point.x} ${point.y})`);
+      node.style.opacity = String(now < begin ? 0 : t > 0.9 ? (1 - t) / 0.1 : 1);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [d, duration, delay]);
+
+  return (
+    <g>
+      <path ref={line} d={d} fill="none" stroke="none" />
+      <g ref={dot} style={{ opacity: 0 }}>
+        <circle r={8} fill="var(--color-flag)" opacity={0.16} />
+        <circle r={3.5} fill="var(--color-flag)" />
+      </g>
+    </g>
+  );
+}
+
+function WireLayer({ wires, stage, round, pulse }: { wires: Wires; stage: Stage; round: number; pulse: number }) {
+  const reduceMotion = useReducedMotion();
+  const reached = (index: number) => (index === 0 ? stage >= 1 : stage >= 3);
+  const litLeader = (index: number) => (index === 4 ? stage === 1 : index === 6 ? stage === 2 : stage === 3 || stage === 4);
+  const path0 = wires.paths[0] ?? '';
+  const path3 = wires.paths[3] ?? '';
+
   return (
     <svg aria-hidden className="pointer-events-none absolute inset-0" width={wires.width} height={wires.height}>
-      {wires.paths.map((path, index) => (
-        <path
-          key={path}
-          d={path}
-          fill="none"
-          stroke={ACTIVE.has(index) ? 'var(--color-flag)' : INACTIVE.has(index) ? 'var(--color-ink-soft)' : 'var(--color-line)'}
-          strokeWidth={ACTIVE.has(index) ? 1.5 : 1}
-          strokeDasharray={ACTIVE.has(index) && running ? '6 5' : INACTIVE.has(index) ? '4 4' : undefined}
-          className={ACTIVE.has(index) && running ? 'wire-flow' : undefined}
-        />
-      ))}
-      {wires.dots.map((dot) => (
-        <circle key={`${dot.x}-${dot.y}`} cx={dot.x} cy={dot.y} r={3} fill="var(--color-line)" />
-      ))}
-      {wires.arrows.map((arrow) => (
-        <path
-          key={`${arrow.x}-${arrow.y}`}
-          d={`M ${arrow.x - 8} ${arrow.y - 5} L ${arrow.x} ${arrow.y} L ${arrow.x - 8} ${arrow.y + 5}`}
-          fill="none"
-          stroke="var(--color-flag)"
-          strokeWidth={1.5}
-        />
-      ))}
+      {wires.paths.map((path, index) => {
+        const base = BASE_STROKE[index];
+        const leaderLit = LEADERS.includes(index) && litLeader(index);
+        return (
+          <path
+            key={`base-${index}`}
+            d={path}
+            fill="none"
+            stroke={base ? base.color : leaderLit ? 'var(--color-flag)' : 'var(--color-line)'}
+            strokeWidth={leaderLit ? 1.5 : 1}
+            strokeDasharray={base?.dash}
+            style={{ transition: 'stroke 300ms, stroke-width 300ms' }}
+          />
+        );
+      })}
+      {([0, 3] as const).map(
+        (index) =>
+          reached(index) && (
+            <motion.path
+              key={`draw-${index}-${round}`}
+              d={wires.paths[index]}
+              fill="none"
+              stroke="var(--color-flag)"
+              strokeWidth={1.5}
+              initial={reduceMotion ? false : { pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: WIRE_DRAW[index], ease: [0.45, 0, 0.25, 1] }}
+            />
+          ),
+      )}
+      {wires.dots.map((dot, index) => {
+        const lit =
+          index === 3
+            ? stage >= 1
+            : stage >= 5
+              ? false
+              : index === 0
+                ? stage === 1
+                : index === 2
+                  ? stage === 2
+                  : stage === 3 || stage === 4;
+        return (
+          <circle
+            key={`dot-${index}`}
+            cx={dot.x}
+            cy={dot.y}
+            r={3}
+            fill={lit ? 'var(--color-flag)' : 'var(--color-line)'}
+            style={{ transition: 'fill 300ms' }}
+          />
+        );
+      })}
+      {wires.arrows.map((arrow, index) => {
+        const on = index === 0 ? stage >= 2 : stage >= 4;
+        return (
+          <path
+            key={`arrow-${index}`}
+            d={`M ${arrow.x - 8} ${arrow.y - 5} L ${arrow.x} ${arrow.y} L ${arrow.x - 8} ${arrow.y + 5}`}
+            fill="none"
+            stroke={on ? 'var(--color-flag)' : 'var(--color-context)'}
+            strokeWidth={1.5}
+            style={{ transition: 'stroke 250ms' }}
+          />
+        );
+      })}
+      {!reduceMotion && stage === 1 && <Bead key={`bead-0-${round}`} d={path0} duration={WIRE_DRAW[0] * 1000} />}
+      {!reduceMotion && stage === 3 && <Bead key={`bead-3-${round}`} d={path3} duration={WIRE_DRAW[3] * 1000} />}
+      {!reduceMotion && stage === 5 && pulse > 0 && (
+        <g key={`pulse-${pulse}`}>
+          <Bead d={path0} duration={700} />
+          <Bead d={path3} duration={620} delay={780} />
+        </g>
+      )}
       {[
         { dim: wires.leftDim, label: '0 bytes uploaded' },
         { dim: wires.rightDim, label: 'rule by date' },
@@ -305,22 +479,33 @@ function WireLayer({ wires, running }: { wires: Wires; running: boolean }) {
   );
 }
 
-function DesktopFigure({ checked, round, running }: { checked: number; round: number; running: boolean }) {
+interface RunProps {
+  stage: Stage;
+  checked: number;
+  round: number;
+  pulse: number;
+}
+
+function DesktopFigure({ stage, checked, round, pulse }: RunProps) {
   const figure = useRef<HTMLDivElement>(null);
   const wires = useWires(figure);
 
   return (
     <div ref={figure} className="relative hidden grid-cols-[13.5rem_minmax(4.5rem,1fr)_12.5rem_minmax(4.5rem,1fr)_24rem] lg:grid">
-      {wires && <WireLayer wires={wires} running={running} />}
+      {wires && <WireLayer wires={wires} stage={stage} round={round} pulse={pulse} />}
       <div className="col-span-2 mb-8 flex">
         <span data-wire="callout-1" className="inline-block pr-6">
-          <Callout number={1}>{CALLOUTS[0]}</Callout>
+          <Callout number={1} lit={stage === 1}>
+            {CALLOUTS[0]}
+          </Callout>
         </span>
       </div>
       <div />
       <div className="col-span-2 mb-8 flex justify-end">
         <span data-wire="callout-3" className="inline-block pl-6">
-          <Callout number={3}>{CALLOUTS[2]}</Callout>
+          <Callout number={3} lit={stage === 3 || stage === 4}>
+            {CALLOUTS[2]}
+          </Callout>
         </span>
       </div>
 
@@ -333,25 +518,27 @@ function DesktopFigure({ checked, round, running }: { checked: number; round: nu
       <div className="relative z-[1] flex flex-col gap-5 pt-6">
         {SOURCES.map((label, index) => (
           <div key={label} data-wire={`source-${index}`}>
-            <SourceBox label={label} selected={index === 0} />
+            <SourceBox label={label} selected={index === 0 && stage >= 1} round={round} />
           </div>
         ))}
       </div>
       <div />
       <div className="relative z-[1] flex items-center">
         <div data-wire="engine" className="w-full">
-          <EngineBox />
+          <EngineBox stage={stage} round={round} />
         </div>
       </div>
       <div />
       <div data-wire="result" className="relative z-[1]">
-        <ResultBox checked={checked} round={round} />
+        <ResultBox checked={checked} round={round} running={stage === 4} />
       </div>
 
       <div />
       <div className="col-span-3 mt-10 flex justify-center">
         <span data-wire="callout-2" className="inline-block px-6">
-          <Callout number={2}>{CALLOUTS[1]}</Callout>
+          <Callout number={2} lit={stage === 2}>
+            {CALLOUTS[1]}
+          </Callout>
         </span>
       </div>
       <div />
@@ -359,31 +546,37 @@ function DesktopFigure({ checked, round, running }: { checked: number; round: nu
   );
 }
 
-function PhoneFigure({ checked, round }: { checked: number; round: number }) {
+function PhoneFigure({ stage, checked, round }: RunProps) {
+  const lit = [stage === 1, stage === 2, stage === 3 || stage === 4];
   return (
     <div className="lg:hidden">
       <p className="label-mono mb-2 text-ink-soft">Source · your statement</p>
       <div className="grid grid-cols-3 gap-2">
-        {['PDF', 'Excel', 'CSV'].map((label, index) => (
-          <div
-            key={label}
-            className={`flex h-10 items-center justify-center gap-2 border bg-paper text-sm font-medium ${index === 0 ? 'border-flag outline outline-1 outline-flag' : 'border-line'}`}
-          >
-            <span className={`grid size-3 place-items-center rounded-full border ${index === 0 ? 'border-flag' : 'border-ink-soft'}`}>
-              {index === 0 && <span className="size-1.5 rounded-full bg-flag" />}
-            </span>
-            {label}
-          </div>
-        ))}
+        {['PDF', 'Excel', 'CSV'].map((label, index) => {
+          const selected = index === 0 && stage >= 1;
+          return (
+            <div
+              key={label}
+              className={`flex h-10 items-center justify-center gap-2 border bg-paper text-sm font-medium transition-colors duration-300 ${
+                selected ? 'border-flag outline outline-1 outline-flag' : 'border-line'
+              }`}
+            >
+              <RadioDot selected={selected} round={round} small />
+              {label}
+            </div>
+          );
+        })}
       </div>
-      <PhoneWire number={1} label="0 bytes uploaded" />
-      <EngineBox />
-      <PhoneWire number={2} label="rule by date" />
-      <ResultBox checked={checked} round={round} />
+      <PhoneWire number={1} label="0 bytes uploaded" reached={stage >= 1} lit={lit[0] === true} round={round} />
+      <EngineBox stage={stage} round={round} />
+      <PhoneWire number={2} label="rule by date" reached={stage >= 3} lit={lit[1] === true} round={round} />
+      <ResultBox checked={checked} round={round} running={stage === 4} />
       <ol className="mt-6 space-y-3">
         {CALLOUTS.map((text, index) => (
           <li key={text}>
-            <Callout number={index + 1}>{text}</Callout>
+            <Callout number={index + 1} lit={lit[index] === true}>
+              {text}
+            </Callout>
           </li>
         ))}
       </ol>
@@ -391,16 +584,55 @@ function PhoneFigure({ checked, round }: { checked: number; round: number }) {
   );
 }
 
-function PhoneWire({ number, label }: { number: number; label: string }) {
+function PhoneWire({
+  number,
+  label,
+  reached,
+  lit,
+  round,
+}: {
+  number: number;
+  label: string;
+  reached: boolean;
+  lit: boolean;
+  round: number;
+}) {
+  const reduceMotion = useReducedMotion();
   return (
     <div className="relative mx-auto flex h-12 w-full items-center justify-center">
-      <span aria-hidden className="absolute inset-y-0 left-1/2 w-px bg-flag" />
+      <span aria-hidden className="absolute inset-y-0 left-1/2 w-px bg-context" />
+      {reached && (
+        <motion.span
+          key={round}
+          aria-hidden
+          className="absolute inset-y-0 left-1/2 w-px origin-top bg-flag"
+          initial={reduceMotion ? false : { scaleY: 0 }}
+          animate={{ scaleY: 1 }}
+          transition={{ duration: 0.55, ease: [0.45, 0, 0.25, 1] }}
+        />
+      )}
+      {reached && !reduceMotion && (
+        <motion.span
+          key={`bead-${round}`}
+          aria-hidden
+          className="absolute left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-flag shadow-[0_0_0_4px_rgb(76_34_184/0.16)]"
+          initial={{ top: '0%', opacity: 1 }}
+          animate={{ top: '100%', opacity: [1, 1, 0] }}
+          transition={{ duration: 0.6, ease: [0.45, 0, 0.25, 1] }}
+        />
+      )}
       <span
         aria-hidden
-        className="absolute bottom-0 left-1/2 size-2 -translate-x-1/2 translate-y-1/2 rotate-45 border-b border-r border-flag"
+        className={`absolute bottom-0 left-1/2 z-10 size-2 -translate-x-1/2 translate-y-1/2 rotate-45 border-b border-r transition-colors duration-300 ${
+          reached ? 'border-flag' : 'border-context'
+        }`}
       />
       <span className="mono absolute left-[calc(50%+1.25rem)] text-[0.7rem] text-flag">{label}</span>
-      <span className="mono absolute right-[calc(50%+1.25rem)] grid size-5 place-items-center rounded-full bg-ink text-[0.68rem] text-paper">
+      <span
+        className={`mono absolute right-[calc(50%+1.25rem)] grid size-5 place-items-center rounded-full text-[0.68rem] text-paper transition-[background-color,box-shadow] duration-300 ${
+          lit ? 'bg-flag shadow-[0_0_0_4px_var(--color-flag-wash)]' : 'bg-ink'
+        }`}
+      >
         {number}
       </span>
     </div>
@@ -409,19 +641,18 @@ function PhoneWire({ number, label }: { number: number; label: string }) {
 
 export function HeroFigure() {
   const root = useRef<HTMLElement>(null);
-  const { checked, round, running, replay } = useChecking(root);
+  const { stage, checked, round, pulse, replay } = useRun(root);
   const reduceMotion = useReducedMotion();
-  const done = checked >= ROWS.length;
 
   return (
     <figure ref={root} aria-label="Figure 1: a statement checked on your phone, charge by charge" className="relative">
-      <DesktopFigure checked={checked} round={round} running={running} />
-      <PhoneFigure checked={checked} round={round} />
+      <DesktopFigure stage={stage} checked={checked} round={round} pulse={pulse} />
+      <PhoneFigure stage={stage} checked={checked} round={round} pulse={pulse} />
       <figcaption className="mt-6 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={replay}
-          disabled={!done || reduceMotion === true}
+          disabled={stage !== 5 || reduceMotion === true}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-flag disabled:opacity-40"
         >
           <svg aria-hidden viewBox="0 0 16 16" className="size-3.5">

@@ -155,7 +155,7 @@ owo-back/
 │   │   │   ├── UploadScreen.tsx        home as six numbered sheets: hero with Fig. 1 and the file input, then the sections below
 │   │   │   ├── UnlockForm.tsx          password form for locked PDFs
 │   │   │   ├── FeeTicker.tsx           live counter: bank fees earned since the page opened
-│   │   │   ├── HeroFigure.tsx          Fig. 1 schematic: statement sources → Owo Back → result, rows checked one by one, measured wires, replay
+│   │   │   ├── HeroFigure.tsx          Fig. 1 schematic run in stages: source picked, wire drawn with a moving dot, engine ping, rows checked one by one, replay
 │   │   │   ├── ProblemSheet.tsx        sheet 2: the problem, without/with comparison, three sourced numbers
 │   │   │   ├── HowItWorks.tsx          sheet 3: the four steps with a note from the sample
 │   │   │   ├── MythOrFact.tsx          sheet 6: eight flip cards, the back shows the rule and its link
@@ -196,7 +196,8 @@ owo-back/
 │       ├── theme.css                   tokens: drawing-sheet page and graph paper, ink lines, purple actions, red only for overcharges; IBM Plex Sans and Mono
 │       ├── Button.tsx
 │       ├── Paper.tsx                   white panel with an ink border
-│       ├── SheetHeader.tsx             section label, rule line and sheet number
+│       ├── SheetHeader.tsx             section label, rule line that draws in, sheet number
+│       ├── useSheet.ts                 starts a section's draw-in animations once it scrolls into view
 │       ├── ExternalIcon.tsx            arrow for links that open another site
 │       ├── Stamp.tsx                   rubber-stamp label with ink texture, optional haptic thump
 │       ├── haptics.ts                  short vibration on phones that support it, off with reduced motion

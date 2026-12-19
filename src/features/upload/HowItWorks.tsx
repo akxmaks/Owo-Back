@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { SheetHeader } from '../../ui/SheetHeader.tsx';
+import { useSheet, vars } from '../../ui/useSheet.ts';
 
 const STEPS = [
   {
@@ -28,6 +30,9 @@ const STEPS = [
 ];
 
 export function HowItWorks() {
+  const steps = useRef<HTMLOListElement>(null);
+  const stepsClass = useSheet(steps, 0.3);
+
   return (
     <section id="how" aria-labelledby="how-title" className="scroll-mt-20">
       <SheetHeader label="How it works" sheet={3} total={6} />
@@ -37,13 +42,21 @@ export function HowItWorks() {
       <p className="mt-4 max-w-[60ch] leading-relaxed text-ink-soft">
         Owo Back reads the statement and walks you through the rest. Nothing is written for one bank in particular.
       </p>
-      <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+      <ol ref={steps} className={`mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 ${stepsClass}`}>
         {STEPS.map((step, index) => (
-          <li key={step.label} className={`border-t pt-4 ${index === 0 ? 'border-flag' : 'border-line'}`}>
-            <p className="label-mono text-ink-soft">{step.label}</p>
-            <h3 className="mt-3 text-[1.05rem]">{step.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step.text}</p>
-            <p className="mono mt-4 border-t border-rule pt-3 text-[0.74rem] text-flag">{step.note}</p>
+          <li key={step.label} className="relative pt-4" style={vars({ '--i': index, '--step': '220ms' })}>
+            <span aria-hidden className="draw-x absolute inset-x-0 top-0 h-px bg-line" style={vars({ '--d': '650ms' })} />
+            <span
+              aria-hidden
+              className="draw-y absolute left-0 top-0 h-5 w-0.5 bg-flag"
+              style={vars({ '--at': '420ms', '--d': '260ms' })}
+            />
+            <div className="arrive pl-3" style={vars({ '--at': '300ms' })}>
+              <p className="label-mono text-ink-soft">{step.label}</p>
+              <h3 className="mt-3 text-[1.05rem]">{step.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{step.text}</p>
+              <p className="mono mt-4 border-t border-rule pt-3 text-[0.74rem] text-flag">{step.note}</p>
+            </div>
           </li>
         ))}
       </ol>
