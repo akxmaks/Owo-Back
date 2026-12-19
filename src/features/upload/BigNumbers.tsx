@@ -41,10 +41,10 @@ export function BigNumbers() {
       <svg aria-hidden viewBox="0 0 64 64" className="pointer-events-none absolute -right-10 -top-12 size-72 opacity-[0.07]">
         <path d="M20 18v28M44 18v28M20 18l24 28M12 28h40M12 36h40" stroke="currentColor" strokeWidth="5" strokeLinecap="round" fill="none" />
       </svg>
-      <dl className="relative grid gap-9 sm:grid-cols-3 sm:gap-8">
+      <dl className="relative grid gap-9 lg:grid-cols-3 lg:gap-8">
         {NUMBERS.map((number) => (
-          <div key={number.label} className="min-w-0">
-            <dt className="tabular text-[clamp(2.4rem,6vw,3.6rem)] font-extrabold leading-none tracking-[-0.035em]">
+          <div key={number.label} className="@container min-w-0">
+            <dt className="tabular whitespace-nowrap text-[clamp(2rem,18cqw,3.6rem)] font-extrabold leading-none tracking-[-0.035em]">
               {inView ? <CountUp value={number.value} format={number.format} durationSeconds={1.4} /> : number.format(0)}
             </dt>
             <dd className="mt-3 max-w-[30ch] text-sm leading-relaxed text-mint">
