@@ -6,7 +6,9 @@ import { Logo } from '../ui/Logo.tsx';
 import { BackButton } from './BackButton.tsx';
 import { FlowSteps } from './FlowSteps.tsx';
 import { useOfflineReady } from './offline.ts';
+import { SheetFrame } from './SheetFrame.tsx';
 import { SiteFooter } from './SiteFooter.tsx';
+import { TitleBlock } from './TitleBlock.tsx';
 import { useAuditFlow } from './useAuditFlow.ts';
 import { BACK_LABEL, useStepHistory } from './useStepHistory.ts';
 
@@ -110,7 +112,13 @@ export function App() {
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pt-8 sm:px-8 sm:pt-10 2xl:max-w-[86rem]">
+      <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pt-8 sm:px-8 sm:pt-10 2xl:max-w-[86rem]">
+        {flow.step !== 'upload' && (
+          <div
+            aria-hidden
+            className="graph-paper pointer-events-none absolute left-1/2 top-0 -z-10 h-[22rem] w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,#000_25%,transparent)]"
+          />
+        )}
         {flow.step !== 'upload' && (
           <div className="mb-8 flex max-w-3xl items-center gap-3 sm:mb-10 sm:gap-5">
             <BackButton label={BACK_LABEL[flow.step]} onBack={goBack} />
@@ -160,8 +168,10 @@ export function App() {
           </AnimatePresence>
         </main>
 
-        <SiteFooter report={flow.audit?.report ?? null} />
+        {flow.step !== 'upload' && <TitleBlock key={flow.step} step={flow.step} statement={flow.statement} audit={flow.audit} />}
+        <SiteFooter audit={flow.audit} />
       </div>
+      <SheetFrame />
     </div>
   );
 }

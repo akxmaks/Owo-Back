@@ -94,6 +94,8 @@ owo-back/
 │   │   ├── BackButton.tsx              purple back button at the top left of every step after the first
 │   │   ├── useStepHistory.ts           steps in browser history: the phone back gesture and the back button go one step back; in-page anchors keep the step
 │   │   ├── SiteFooter.tsx              disclaimer, visit receipt, rule and project link columns
+│   │   ├── SheetFrame.tsx              drawing-sheet border on wide screens: zones A–H and 1–6, the pointer's zone is marked
+│   │   ├── TitleBlock.tsx              title block under each step: sheet, file, period, counts, amount owed
 │   │   ├── VisitReceipt.tsx            receipt for the visit: time on the page, fees banks earned meanwhile, charges checked, owed
 │   │   └── offline.ts                  registers the service worker, reports when the app works offline
 │   ├── domain/

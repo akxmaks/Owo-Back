@@ -1,7 +1,7 @@
-import type { AuditReport } from '../domain/audit/finding.ts';
 import { SOURCES } from '../domain/rules/sources.ts';
 import { ExternalIcon } from '../ui/ExternalIcon.tsx';
 import { Logo } from '../ui/Logo.tsx';
+import type { AuditState } from './useAuditFlow.ts';
 import { VisitReceipt } from './VisitReceipt.tsx';
 
 const RULE_LINKS: readonly { label: string; url: string }[] = [
@@ -35,10 +35,10 @@ function LinkList({ title, links }: { title: string; links: readonly { label: st
 }
 
 interface SiteFooterProps {
-  report: AuditReport | null;
+  audit: AuditState | null;
 }
 
-export function SiteFooter({ report }: SiteFooterProps) {
+export function SiteFooter({ audit }: SiteFooterProps) {
   return (
     <footer className="relative mt-28 pb-8 pt-12 text-sm leading-relaxed text-ink-soft">
       <div aria-hidden className="absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2 border-t border-rule bg-paper-shade" />
@@ -50,7 +50,7 @@ export function SiteFooter({ report }: SiteFooterProps) {
             statement is read in this browser and is never uploaded.
           </p>
         </div>
-        <VisitReceipt report={report} />
+        <VisitReceipt audit={audit} />
         <LinkList title="Rules" links={RULE_LINKS} />
         <LinkList title="Project" links={PROJECT_LINKS} />
       </div>

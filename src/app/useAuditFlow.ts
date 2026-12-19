@@ -7,6 +7,7 @@ import { guessColumns, type ColumnGuess, type ColumnMapping } from '../parsing/c
 import { normalize } from '../parsing/normalize.ts';
 import type { RawTable } from '../parsing/rawTable.ts';
 import { readStatement } from '../parsing/readStatement.ts';
+import { chargeCount, flaggedChargeCount, markedRows } from '../features/audit/summarize.ts';
 import { SAMPLES, type SampleId } from '../features/upload/samples.ts';
 
 export type Step = 'upload' | 'mapping' | 'audit' | 'claim';
@@ -28,6 +29,8 @@ export interface AuditState {
   byId: Map<string, ClassifiedTransaction>;
   report: AuditReport;
   skippedRows: number;
+  charges: number;
+  flagged: number;
 }
 
 export function useAuditFlow() {
@@ -65,20 +68,23 @@ export function useAuditFlow() {
     setStep('mapping');
   }, []);
 
-  const openSample = useCallback(async (id: SampleId = 'shop') => {
-    const sample = SAMPLES[id];
-    setBusy(true);
-    setError(null);
-    try {
-      const response = await fetch(`${import.meta.env.BASE_URL}samples/${sample.file}`);
-      if (!response.ok) throw new Error(String(response.status));
-      const blob = await response.blob();
-      await openFile(new File([blob], sample.file, { type: sample.type }), undefined, sample.accountType);
-    } catch {
-      setBusy(false);
-      setError('The sample statement could not be loaded. Check your connection and try again.');
-    }
-  }, [openFile]);
+  const openSample = useCallback(
+    async (id: SampleId = 'shop') => {
+      const sample = SAMPLES[id];
+      setBusy(true);
+      setError(null);
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}samples/${sample.file}`);
+        if (!response.ok) throw new Error(String(response.status));
+        const blob = await response.blob();
+        await openFile(new File([blob], sample.file, { type: sample.type }), undefined, sample.accountType);
+      } catch {
+        setBusy(false);
+        setError('The sample statement could not be loaded. Check your connection and try again.');
+      }
+    },
+    [openFile],
+  );
 
   const unlock = useCallback(
     (password: string) => {
@@ -98,11 +104,15 @@ export function useAuditFlow() {
         return;
       }
       const transactions = prepareTransactions(rows);
+      const byId = new Map(transactions.map((row) => [row.id, row]));
+      const report = auditClassified(transactions, accountType);
       setAudit({
         transactions,
-        byId: new Map(transactions.map((row) => [row.id, row])),
-        report: auditClassified(transactions, accountType),
+        byId,
+        report,
         skippedRows,
+        charges: chargeCount(transactions),
+        flagged: flaggedChargeCount(markedRows(report, byId)),
       });
       setStatement({ ...statement, accountType });
       setError(null);

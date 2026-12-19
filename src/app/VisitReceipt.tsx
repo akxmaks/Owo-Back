@@ -1,10 +1,10 @@
-import type { AuditReport } from '../domain/audit/finding.ts';
 import { bankFeesAfter, bankFeesPerSecond } from '../domain/facts.ts';
 import { formatNaira } from '../domain/money.ts';
 import { useElapsedSeconds } from '../ui/useElapsed.ts';
+import type { AuditState } from './useAuditFlow.ts';
 
 interface VisitReceiptProps {
-  report: AuditReport | null;
+  audit: AuditState | null;
 }
 
 const BARS = 40;
@@ -25,10 +25,9 @@ function Line({ label, value, strong = false }: { label: string; value: string; 
   );
 }
 
-function barColors(seconds: number, report: AuditReport | null): string[] {
-  if (report && report.feeCount > 0) {
-    const flagged = report.findings.length;
-    const red = Math.max(1, Math.round((BARS * Math.min(flagged, report.feeCount)) / report.feeCount));
+function barColors(seconds: number, audit: AuditState | null): string[] {
+  if (audit && audit.charges > 0) {
+    const red = Math.max(1, Math.round((BARS * Math.min(audit.flagged, audit.charges)) / audit.charges));
     return Array.from({ length: BARS }, (_, index) =>
       Math.floor(((index + 1) * red) / BARS) > Math.floor((index * red) / BARS) ? 'bg-stamp' : 'bg-flag',
     );
@@ -39,9 +38,9 @@ function barColors(seconds: number, report: AuditReport | null): string[] {
   );
 }
 
-export function VisitReceipt({ report }: VisitReceiptProps) {
+export function VisitReceipt({ audit }: VisitReceiptProps) {
   const seconds = useElapsedSeconds(1000);
-  const colors = barColors(seconds, report);
+  const colors = barColors(seconds, audit);
 
   return (
     <section aria-labelledby="receipt-title" className="w-full max-w-[26rem] border border-line bg-paper px-5 py-5">
@@ -57,10 +56,10 @@ export function VisitReceipt({ report }: VisitReceiptProps) {
         <Line label="Time on this page" value={duration(seconds)} />
         <Line label="Fees banks earned meanwhile" value={formatNaira(bankFeesAfter(seconds), { whole: true })} />
         <Line label="Their pace" value={`${formatNaira(bankFeesPerSecond(), { whole: true })} a second`} />
-        <Line label="Charges you checked" value={report ? report.feeCount.toLocaleString('en-NG') : 'None yet'} />
-        <Line label="Charges that break a rule" value={report ? report.findings.length.toLocaleString('en-NG') : '–'} />
+        <Line label="Charges you checked" value={audit ? audit.charges.toLocaleString('en-NG') : 'None yet'} />
+        <Line label="Charges that break a rule" value={audit ? audit.flagged.toLocaleString('en-NG') : '–'} />
         <div className="border-t border-rule" />
-        <Line label="May be owed to you" value={report ? formatNaira(report.owedKobo) : 'Check a statement'} strong />
+        <Line label="May be owed to you" value={audit ? formatNaira(audit.report.owedKobo) : 'Check a statement'} strong />
       </dl>
     </section>
   );
