@@ -6,6 +6,7 @@ import { TOUCH, useMediaQuery } from '../../ui/useMediaQuery.ts';
 import { FeeTicker } from './FeeTicker.tsx';
 import { HeroStatement } from './HeroStatement.tsx';
 import { MythOrFact } from './MythOrFact.tsx';
+import { SAMPLES, type SampleId } from './samples.ts';
 import { RuleBook } from './RuleBook.tsx';
 import { UnlockForm, type LockedInfo } from './UnlockForm.tsx';
 import { UploadFaq } from './UploadFaq.tsx';
@@ -16,7 +17,7 @@ interface UploadScreenProps {
   offlineReady: boolean;
   locked: LockedInfo | null;
   onFile: (file: File) => void;
-  onSample: () => void;
+  onSample: (id?: SampleId) => void;
   onUnlock: (password: string) => void;
   onCancelUnlock: () => void;
 }
@@ -108,10 +109,26 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
                   <Button ref={chooseButton} disabled={busy} onClick={() => input.current?.click()}>
                     {busy ? 'Reading statement…' : 'Choose statement'}
                   </Button>
-                  <Button tone="quiet" disabled={busy} onClick={onSample}>
+                  <Button tone="quiet" disabled={busy} onClick={() => onSample('shop')}>
                     Try a sample statement
                   </Button>
                 </div>
+                <p className="-mt-1 text-sm leading-relaxed text-ink-soft">
+                  More samples:{' '}
+                  {(['student', 'trader'] as const).map((id, index) => (
+                    <span key={id}>
+                      {index > 0 && ' or '}
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => onSample(id)}
+                        className="font-medium text-flag underline underline-offset-2 disabled:text-ink-soft"
+                      >
+                        {SAMPLES[id].label}
+                      </button>
+                    </span>
+                  ))}
+                </p>
                 <input
                   ref={input}
                   type="file"

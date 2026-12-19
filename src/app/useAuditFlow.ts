@@ -7,6 +7,7 @@ import { guessColumns, type ColumnGuess, type ColumnMapping } from '../parsing/c
 import { normalize } from '../parsing/normalize.ts';
 import type { RawTable } from '../parsing/rawTable.ts';
 import { readStatement } from '../parsing/readStatement.ts';
+import { SAMPLES, type SampleId } from '../features/upload/samples.ts';
 
 export type Step = 'upload' | 'mapping' | 'audit' | 'claim';
 
@@ -37,7 +38,7 @@ export function useAuditFlow() {
   const [audit, setAudit] = useState<AuditState | null>(null);
   const [locked, setLocked] = useState<LockedFile | null>(null);
 
-  const openFile = useCallback(async (file: File, password?: string) => {
+  const openFile = useCallback(async (file: File, password?: string, accountTypeHint?: AccountType) => {
     setBusy(true);
     setError(null);
     const result = await readStatement(file, password);
@@ -54,22 +55,25 @@ export function useAuditFlow() {
     }
     setLocked(null);
     const guess = guessColumns(result.value);
+    const guessed = guessAccountType(result.value, guess.headerRow);
     setStatement({
       fileName: file.name,
       table: result.value,
       guess,
-      accountType: guessAccountType(result.value, guess.headerRow),
+      accountType: guessed === 'unknown' && accountTypeHint ? accountTypeHint : guessed,
     });
     setStep('mapping');
   }, []);
 
-  const openSample = useCallback(async () => {
+  const openSample = useCallback(async (id: SampleId = 'shop') => {
+    const sample = SAMPLES[id];
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}samples/demo-statement.pdf`);
+      const response = await fetch(`${import.meta.env.BASE_URL}samples/${sample.file}`);
+      if (!response.ok) throw new Error(String(response.status));
       const blob = await response.blob();
-      await openFile(new File([blob], 'demo-statement.pdf', { type: 'application/pdf' }));
+      await openFile(new File([blob], sample.file, { type: sample.type }), undefined, sample.accountType);
     } catch {
       setBusy(false);
       setError('The sample statement could not be loaded. Check your connection and try again.');

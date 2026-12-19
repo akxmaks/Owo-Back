@@ -12,7 +12,8 @@
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "typecheck": "tsc -b --noEmit",
-    "demo:statement": "tsx scripts/makeDemoStatement.ts"
+    "demo:statement": "tsx scripts/makeDemoStatement.ts",
+    "demo:personas": "tsx scripts/makePersonaStatements.ts"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",

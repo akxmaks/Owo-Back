@@ -77,10 +77,13 @@ owo-back/
 │   ├── og.png                          social preview
 │   └── samples/
 │       ├── demo-statement.pdf          synthetic statement ("Demo Bank"), clearly labelled
-│       └── demo-statement.csv          the same statement as CSV
+│       ├── demo-statement.csv          the same statement as CSV
+│       ├── ada-wallet-statement.csv    synthetic fintech CSV: one signed column, weekday dates, savings
+│       └── musa-trading-statement.xls  synthetic bank-portal Excel (HTML): amount + DR/CR, current account
 ├── scripts/
 │   ├── demoStatementData.ts            deterministic synthetic statement for "Demo Bank"
 │   ├── makeDemoStatement.ts            writes it as PDF and CSV into public/samples
+│   ├── makePersonaStatements.ts        writes the Ada and Musa samples into public/samples
 │   └── writeServiceWorker.ts           after build: dist/sw.js that precaches every built file
 ├── src/
 │   ├── main.tsx                        React entry
@@ -152,6 +155,7 @@ owo-back/
 │   │   │   ├── HeroStatement.tsx       sample statement whose charges get stamped, with the rule for each
 │   │   │   ├── MythOrFact.tsx          eight flip cards: guess myth or fact, the back shows the rule and its link
 │   │   │   ├── myths.ts                claims, answers and the source of each
+│   │   │   ├── samples.ts              the three sample statements: file, type and account type
 │   │   │   ├── RuleBook.tsx            every check with its rule and a link to the CBN section
 │   │   │   └── UploadFaq.tsx           short questions and answers
 │   │   ├── alerts/
@@ -196,7 +200,7 @@ owo-back/
 │       └── Logo.tsx
 └── tests/
     ├── domain/                         rules, audit, money, classify, linkFees, reversals, claim, recap, facts
-    └── parsing/                        values, columns, HTML/XML tables, pasted alerts and their verdicts, and the full PDF/CSV pipeline on the demo statement
+    └── parsing/                        values, columns, HTML/XML tables, pasted alerts and their verdicts, the persona samples, and the full PDF/CSV pipeline on the demo statement
 ```
 
 ## Contracts
