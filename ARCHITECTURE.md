@@ -18,6 +18,8 @@ flowchart LR
     G --> M[Column mapping<br/>user confirms]
     M --> N[normalize<br/>→ Transaction]
     N --> CL[classify<br/>fee kind by narration]
+    SMS[Pasted bank alerts<br/>SMS or email] --> PA[parseAlerts<br/>→ Transaction per alert]
+    PA --> CL
     CL --> L[linkFees<br/>fee → parent transaction]
     L --> RV[matchReversals<br/>drop fees the bank refunded]
     RV --> A[runAudit<br/>rule set by date]
@@ -27,7 +29,10 @@ flowchart LR
     R --> UI3[Share card PNG<br/>no personal data]
     R --> RC[buildRecap<br/>year in charges]
     RC --> UI4[Story slides<br/>9:16 image for WhatsApp status]
+    A --> JA[judgeAlerts<br/>verdict per pasted alert]
 ```
+
+Pasted alerts take the same path as a statement after parsing: the same classifier, fee linking, reversal matching and rule set. `judgeAlerts` then gives each alert its own verdict: may be owed, within the limit, ask your bank, or what is missing to check it.
 
 The build ends with `scripts/writeServiceWorker.ts`, which lists every built file into `dist/sw.js`. After the first visit the whole app, the PDF reader and the sample statement are cached, so it works with no connection.
 
@@ -125,6 +130,8 @@ owo-back/
 │   │   ├── detectFormat.ts             PDF / XLSX / CSV / HTML or XML tables by bytes and extension
 │   │   ├── accountType.ts              savings / current from the statement header
 │   │   ├── values.ts                   date, amount and DR/CR marker parsing (₦, commas, signs, brackets, weekdays)
+│   │   ├── alerts/
+│   │   │   └── parseAlerts.ts          pasted SMS or email alerts → one Transaction each (amount, DR/CR, date, narration; balance and account ignored)
 │   │   ├── pdf/
 │   │   │   ├── textItem.ts             PdfTextItem type
 │   │   │   ├── readPdfTextItems.ts     pdf.js (its own worker) → positioned text items
@@ -139,12 +146,18 @@ owo-back/
 │   │   └── normalize.ts                RawTable + ColumnMapping → Transaction[]
 │   ├── features/
 │   │   ├── upload/
-│   │   │   ├── UploadScreen.tsx        home: hero, drop zone, how it works, rules, questions
+│   │   │   ├── UploadScreen.tsx        home: hero, drop zone, alert checker, how it works, myth or fact, rules, questions
 │   │   │   ├── UnlockForm.tsx          password form for locked PDFs
 │   │   │   ├── FeeTicker.tsx           live counter: bank fees earned since the page opened
 │   │   │   ├── HeroStatement.tsx       sample statement whose charges get stamped, with the rule for each
+│   │   │   ├── MythOrFact.tsx          eight flip cards: guess myth or fact, the back shows the rule and its link
+│   │   │   ├── myths.ts                claims, answers and the source of each
 │   │   │   ├── RuleBook.tsx            every check with its rule and a link to the CBN section
 │   │   │   └── UploadFaq.tsx           short questions and answers
+│   │   ├── alerts/
+│   │   │   ├── AlertChecker.tsx        paste alerts, verdict per alert, total that may be owed
+│   │   │   ├── judgeAlerts.ts          audit of the pasted alerts → one verdict each with its rule
+│   │   │   └── sampleAlerts.ts         seven sample alerts in three bank formats
 │   │   ├── mapping/
 │   │   │   ├── MappingScreen.tsx       one picker per field (sample values, suggested column), account type
 │   │   │   └── MappingPreview.tsx      live preview of the parsed rows, sticky beside the pickers on desktop
@@ -174,7 +187,8 @@ owo-back/
 │       ├── theme.css                   tokens: lavender page, deep purple header and actions, red only for overcharges
 │       ├── Button.tsx
 │       ├── Paper.tsx                   white card
-│       ├── Stamp.tsx                   rubber-stamp label with ink texture
+│       ├── Stamp.tsx                   rubber-stamp label with ink texture, optional haptic thump
+│       ├── haptics.ts                  short vibration on phones that support it, off with reduced motion
 │       ├── CountUp.tsx                 number that counts up once
 │       ├── Listbox.tsx                 accessible custom select: popover on desktop, bottom sheet on phones
 │       ├── StickyBar.tsx               phone-only action bar pinned above the home indicator
@@ -182,7 +196,7 @@ owo-back/
 │       └── Logo.tsx
 └── tests/
     ├── domain/                         rules, audit, money, classify, linkFees, reversals, claim, recap, facts
-    └── parsing/                        values, columns, HTML/XML tables, and the full PDF/CSV pipeline on the demo statement
+    └── parsing/                        values, columns, HTML/XML tables, pasted alerts and their verdicts, and the full PDF/CSV pipeline on the demo statement
 ```
 
 ## Contracts
@@ -281,7 +295,7 @@ interface ReadError { problem: ReadProblem; message: string }
 ## Conventions
 
 - **Money** is always integer kobo. `formatNaira` in `domain/money.ts` is the only place that turns kobo into ₦ text.
-- **Dates** are ISO strings inside `domain/`. Parsing of local formats happens only in `parsing/normalize.ts`.
+- **Dates** are ISO strings inside `domain/`. Parsing of local formats happens only in `parsing/normalize.ts` and `parsing/alerts/parseAlerts.ts`.
 - **Errors** cross layers as `Result<T, E>`; no throws between layers. Parsing errors carry the row index.
 - **Wording**: the app never says a bank "broke the law". Findings are "possible overcharge", "duplicate charge" or "worth checking", each with the exact rule and source.
 - **Files**: components `PascalCase.tsx`, everything else `camelCase.ts`. One responsibility per file, ~200 lines max.

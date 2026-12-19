@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 
 type Tone = 'primary' | 'quiet' | 'outline';
 
@@ -10,6 +10,7 @@ const TONES: Record<Tone, string> = {
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   tone?: Tone;
+  ref?: Ref<HTMLButtonElement>;
   children: ReactNode;
 }
 

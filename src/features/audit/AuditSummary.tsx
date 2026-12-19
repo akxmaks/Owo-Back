@@ -36,7 +36,7 @@ export const AuditSummary = forwardRef<HTMLDivElement, AuditSummaryProps>(functi
         ) : (
           <span className="text-[clamp(2.4rem,9vw,4rem)] font-extrabold leading-none tracking-[-0.03em] text-flag">Nothing owed</span>
         )}
-        {!scanning && owesMoney && <Stamp label="Overcharged" size="lg" rotate={-9} className="mb-2" />}
+        {!scanning && owesMoney && <Stamp label="Overcharged" size="lg" rotate={-9} haptic className="mb-2" />}
       </div>
       <div className="mt-5 space-y-1 text-[0.95rem] leading-relaxed">
         <p>

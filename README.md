@@ -37,12 +37,16 @@ Built for **Zura Hack: Beta Edition**, Fintech and payments track.
 4. **Tells the story of your year.** A 30-second stories-style recap: how often the bank charged you, the total, your most expensive month, the biggest drain and what you may get back. The last slide saves as a 9:16 image for your WhatsApp status, with amounts only.
 5. **Prepares the claim.** A complaint letter (PDF), the evidence (CSV), a 30-day reminder for your calendar, and the CBN escalation address. Banks must resolve complaints on excess charges within 30 days; after that you can write to the [CBN Consumer Protection Department](https://www.cbn.gov.ng/FinInc/FinLit/LodgeComplaint.html).
 
+6. **Checks a single alert.** No statement at hand? Paste one or more debit or credit alerts from your bank, as SMS or email text. Each alert gets its own verdict: may be owed, within the limit, ask your bank, or what is missing to check it (for example the alert for the transfer behind a fee). Labelled multi-line alerts, one-line alerts and app notifications are all read; balances and account numbers are ignored.
+
 Owo Back never says a bank broke the law. It says "possible overcharge", "duplicate" or "worth checking", always with the rule.
 
 ## Small things
 
 - The home page counts what eight Nigerian banking groups earn in e-banking and card fees while you read it, at their 2026 pace.
 - Installable on a phone, works offline, and the PDF password never leaves the device.
+- "Myth or fact?": eight flip cards about bank charges in Nigeria. Guess, flip, and read the rule behind each answer.
+- On phones that support it, the overcharged stamp lands with a short vibration.
 - Made for both screens. On a phone the main action stays under your thumb, columns are picked from a bottom sheet, the recap swipes like stories and the letter goes out through the share sheet. On a computer every step uses two columns with the preview or the letter always in view, and you can drop a statement anywhere on the page.
 
 ## How it works
@@ -80,6 +84,7 @@ npm run build
 - Scanned statements (pictures of pages) and old binary .xls files can't be read. Download the statement again as PDF, or save it as .xlsx or CSV.
 - Transfers between your own accounts can't always be told apart from transfers to others, so the account maintenance cap is an estimate on the safe side.
 - SMS charges are only flagged for review: the guide allows cost recovery without a fixed price.
+- A single alert can't show everything. A transfer fee needs the alert for the transfer too, and account maintenance needs a month of payments, so the alert checker says when to use the statement instead.
 - The 2026 Guide to Charges was released as an exposure draft in April 2026 with 1 May 2026 as its effective date, and was widely reported as in force from that day. In December 2026 the Senate asked the CBN for a certified copy of the final version. Findings under the 2026 guide say so, with the date and section.
 - This is not legal or financial advice.
 

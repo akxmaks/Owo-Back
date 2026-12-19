@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { AlertChecker } from '../alerts/AlertChecker.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { Paper } from '../../ui/Paper.tsx';
 import { TOUCH, useMediaQuery } from '../../ui/useMediaQuery.ts';
 import { FeeTicker } from './FeeTicker.tsx';
 import { HeroStatement } from './HeroStatement.tsx';
+import { MythOrFact } from './MythOrFact.tsx';
 import { RuleBook } from './RuleBook.tsx';
 import { UnlockForm, type LockedInfo } from './UnlockForm.tsx';
 import { UploadFaq } from './UploadFaq.tsx';
@@ -30,6 +32,7 @@ const ACCEPTED =
 
 export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSample, onUnlock, onCancelUnlock }: UploadScreenProps) {
   const input = useRef<HTMLInputElement>(null);
+  const chooseButton = useRef<HTMLButtonElement>(null);
   const touch = useMediaQuery(TOUCH);
   const [dragging, setDragging] = useState(false);
 
@@ -102,7 +105,7 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <Button disabled={busy} onClick={() => input.current?.click()}>
+                  <Button ref={chooseButton} disabled={busy} onClick={() => input.current?.click()}>
                     {busy ? 'Reading statement…' : 'Choose statement'}
                   </Button>
                   <Button tone="quiet" disabled={busy} onClick={onSample}>
@@ -120,6 +123,9 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
                     event.target.value = '';
                   }}
                 />
+                <a href="#alerts" className="-mt-1 text-sm font-medium text-flag underline underline-offset-2">
+                  Only have a debit alert? Check it
+                </a>
                 <p className="text-sm text-ink-soft">
                   Your statement stays on this device. Nothing is uploaded.
                   {offlineReady && (
@@ -153,6 +159,13 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
         </div>
       )}
 
+      <AlertChecker
+        onCheckStatement={() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.setTimeout(() => chooseButton.current?.focus({ preventScroll: true }), 450);
+        }}
+      />
+
       <section aria-label="How it works">
         <p className="max-w-[62ch] border-l-4 border-flag pl-4 leading-relaxed text-ink-soft">
           <strong className="font-semibold text-ink">In December 2026</strong> the Senate gave the CBN 60 days to audit two
@@ -168,6 +181,7 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
         </ol>
       </section>
 
+      <MythOrFact />
       <RuleBook />
       <UploadFaq />
     </div>

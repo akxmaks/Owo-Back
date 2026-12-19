@@ -1,10 +1,13 @@
 import { motion, useReducedMotion } from 'motion/react';
+import { useEffect } from 'react';
+import { thump } from './haptics.ts';
 
-type StampTone = 'overcharge' | 'query';
+type StampTone = 'overcharge' | 'query' | 'fact';
 
 const TONE_CLASS: Record<StampTone, string> = {
   overcharge: 'text-stamp',
   query: 'text-query',
+  fact: 'text-flag',
 };
 
 const INK_TEXTURE =
@@ -17,11 +20,18 @@ interface StampProps {
   rotate?: number;
   animate?: boolean;
   inkTexture?: boolean;
+  haptic?: boolean;
   className?: string;
 }
 
-export function Stamp({ label, tone = 'overcharge', size = 'sm', rotate = -7, animate = true, inkTexture = true, className = '' }: StampProps) {
+export function Stamp({ label, tone = 'overcharge', size = 'sm', rotate = -7, animate = true, inkTexture = true, haptic = false, className = '' }: StampProps) {
   const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!haptic || !animate) return;
+    const timer = window.setTimeout(thump, 90);
+    return () => window.clearTimeout(timer);
+  }, [haptic, animate]);
   const sizing =
     size === 'lg'
       ? 'px-4 py-1.5 text-2xl border-[3px]'
