@@ -41,7 +41,7 @@ Built for **Zura Hack: Beta Edition**, Fintech and payments track.
    | SMS alert charges | Listed for review: banks may charge cost only (Guide §10.10.1 / §10.14.1) |
 
    VAT charged on an overcharged fee is added to the refund, also when a bank shows the fee and VAT in one line ("NIP CHARGE + VAT"). Each kobo is counted once, even when two rules flag the same charge. Charges the bank already reversed are left out, and other refunds of charges are shown so you can deduct them.
-3. **Shows the result.** The statement runs past and every overcharge gets stamped. You see the total, charges by month, a calendar of every day of the statement with the days your bank took too much in red and the longest run of such days, and each case with the exact rule and a link to the CBN document.
+3. **Shows the result.** The statement runs past and every overcharge gets stamped. You see the total, charges by month, a calendar of every day of the statement with the days your bank took too much in red and the longest run of such days (point at it to see those days lit up), and each case with the exact rule and a link to the CBN document.
 4. **Tells the story of your year.** A 30-second stories-style recap: how often the bank charged you, the total, your most expensive month, the biggest drain and what you may get back. The last slide saves as a 9:16 image for your WhatsApp status, with amounts only.
 5. **Prepares the claim.** A complaint letter (PDF), the evidence (CSV), a 30-day reminder for your calendar, and the CBN escalation address. Banks must resolve complaints on excess charges within 30 days; after that you can write to the [CBN Consumer Protection Department](https://www.cbn.gov.ng/FinInc/FinLit/LodgeComplaint.html).
 

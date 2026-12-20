@@ -46,6 +46,7 @@ interface ChargeCalendarProps {
 export function ChargeCalendarView({ report, transactions, marks }: ChargeCalendarProps) {
   const calendar = useMemo(() => buildChargeCalendar(report, transactions, marks), [report, transactions, marks]);
   const [picked, setPicked] = useState<CalendarDay | null>(null);
+  const [showRun, setShowRun] = useState(false);
   const grid = useRef<HTMLDivElement>(null);
   const gridClass = useSheet(grid, 0.2);
   const shown = picked ?? calendar.worst;
@@ -91,12 +92,19 @@ export function ChargeCalendarView({ report, transactions, marks }: ChargeCalend
       </p>
 
       {calendar.streak && calendar.streak.days > 1 && (
-        <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-l-2 border-stamp pl-3 text-sm">
+        <button
+          type="button"
+          aria-pressed={showRun}
+          onClick={() => setShowRun((on) => !on)}
+          onPointerEnter={(event) => event.pointerType === 'mouse' && setShowRun(true)}
+          onPointerLeave={(event) => event.pointerType === 'mouse' && setShowRun(false)}
+          className={`mt-4 flex flex-wrap items-baseline gap-x-2 border-l-2 border-stamp py-0.5 pl-3 pr-2 text-left text-sm transition-colors ${showRun ? 'bg-stamp-wash' : 'hover:bg-stamp-wash'}`}
+        >
           <span className="font-semibold text-stamp">{calendar.streak.days} days in a row</span>
           <span className="text-ink-soft">
             over the rules, {shortDate(calendar.streak.from)} to {shortDate(calendar.streak.to)} · {formatNaira(calendar.streak.owedKobo)}
           </span>
-        </p>
+        </button>
       )}
 
       <div ref={grid} className={`relative -mx-5 mt-5 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0 ${gridClass}`}>
@@ -129,7 +137,11 @@ export function ChargeCalendarView({ report, transactions, marks }: ChargeCalend
                     onClick={() => setPicked(day)}
                     onKeyDown={(event) => move(event, day)}
                     className={`pop size-[13px] rounded-[2px] transition-shadow ${cellColor(day)} ${
-                      shown?.date === day.date ? 'shadow-[0_0_0_2px_var(--color-ink)]' : ''
+                      shown?.date === day.date
+                        ? 'shadow-[0_0_0_2px_var(--color-ink)]'
+                        : showRun && calendar.streak && day.date >= calendar.streak.from && day.date <= calendar.streak.to
+                          ? 'shadow-[0_0_0_2px_var(--color-stamp)]'
+                          : ''
                     }`}
                     style={vars({ '--i': column, '--step': '12ms', '--d': '260ms' })}
                   />
