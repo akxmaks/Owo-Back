@@ -6,7 +6,7 @@ Your statement is read and checked in your browser. **It never leaves your devic
 
 **Try it:** https://owo-back.vercel.app (tap "Try a sample statement" if you don't want to use your own). Mirror: https://akxmaks.github.io/Owo-Back/
 
-**Demo video (1:46):** https://youtu.be/XdboSK4gHVs
+**Demo video (1:57):** https://x.com/akx_makss/status/2134581261322662272/video/1?a=7rBlSwMNB0sru_jhnpU&s=19
 
 Built for **Zura Hack: Beta Edition**, Fintech and payments track.
 
