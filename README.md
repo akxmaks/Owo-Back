@@ -103,6 +103,8 @@ npm run build
 
 Open-source libraries: React, Vite, Tailwind CSS, Motion, pdf.js, Papa Parse, read-excel-file, jsPDF, html-to-image, Vitest. Fonts: IBM Plex Sans and IBM Plex Mono (SIL Open Font License) via Fontsource. Rules: public CBN guides and the Nigeria Tax Act 2025.
 
+Demo video music: "Happy African Village" by John Bartmann, public domain (CC0 1.0), from the Free Music Archive.
+
 ## License
 
 MIT
