@@ -16,6 +16,11 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Owo Back — Your bank may owe you</title>
+    <script>
+      try {
+        if (localStorage.getItem('owo-back-night') === '1') document.documentElement.classList.add('night');
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

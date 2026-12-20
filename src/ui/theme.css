@@ -38,6 +38,60 @@
   --radius-3xl: 6px;
 }
 
+:root {
+  --grid-line: rgb(76 34 184 / 0.075);
+}
+
+html.night {
+  --color-page: #100c27;
+  --color-grid: #140f32;
+  --color-paper: #1a1439;
+  --color-paper-shade: #211a47;
+  --color-ink: #f0eeff;
+  --color-ink-soft: #aaa4cf;
+  --color-rule: #342c64;
+  --color-line: #b4aae6;
+  --color-ok: #5fd3a6;
+  --color-stamp: #ff5d73;
+  --color-stamp-wash: #3b1428;
+  --color-query: #f1b45c;
+  --color-query-wash: #352611;
+  --color-context: #635b98;
+  --color-flag: #ab92ff;
+  --color-flag-deep: #c6b6ff;
+  --color-flag-wash: #2b2167;
+  --grid-line: rgb(171 146 255 / 0.075);
+  color-scheme: dark;
+}
+
+html.night .keep-day {
+  --color-page: #f7f7fa;
+  --color-grid: #efeef6;
+  --color-paper: #ffffff;
+  --color-paper-shade: #f4f3f9;
+  --color-ink: #14112b;
+  --color-ink-soft: #57546e;
+  --color-rule: #dcd9e8;
+  --color-line: #14112b;
+  --color-ok: #0b6b4a;
+  --color-stamp: #c8102e;
+  --color-stamp-wash: #fbe5e8;
+  --color-query: #9a6110;
+  --color-query-wash: #fbf0dc;
+  --color-context: #a9a5c2;
+  --color-flag: #4c22b8;
+  --color-flag-deep: #3b1a92;
+  --color-flag-wash: #ece8fb;
+  --grid-line: rgb(76 34 184 / 0.075);
+  color-scheme: light;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @layer base {
   html {
     background-color: var(--color-page);
@@ -102,7 +156,7 @@
 @utility graph-paper {
   background-color: var(--color-grid);
   background-image:
-    linear-gradient(rgb(76 34 184 / 0.075) 1px, transparent 1px), linear-gradient(90deg, rgb(76 34 184 / 0.075) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 24px 24px;
   background-position: -1px -1px;
 }

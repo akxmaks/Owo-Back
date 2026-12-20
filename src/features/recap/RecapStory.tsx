@@ -85,7 +85,7 @@ export function RecapStory({ recap, onClose, onClaim }: RecapStoryProps) {
       role="dialog"
       aria-modal="true"
       aria-label="Your bank charges recap"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/85 sm:p-6"
+      className="keep-day fixed inset-0 z-50 flex items-center justify-center bg-ink/85 sm:p-6"
     >
       <div
         className={`@container relative h-dvh w-full touch-none select-none overflow-hidden transition-colors duration-500 sm:aspect-[9/16] sm:h-[min(52rem,92dvh)] sm:w-auto sm:rounded-[6px] ${TONE_CLASS[slide.tone]}`}

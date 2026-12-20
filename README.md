@@ -47,10 +47,11 @@ Owo Back never says a bank broke the law. It says "possible overcharge", "duplic
 - The home page counts what eight Nigerian banking groups earn in e-banking and card fees while you read it, at their 2026 pace.
 - Installable on a phone, works offline, and the PDF password never leaves the device.
 - "Myth or fact?": eight flip cards about bank charges in Nigeria. Guess, flip, and read the rule behind each answer.
-- On phones that support it, the overcharged stamp lands with a short vibration.
+- On phones that support it, the overcharged stamp lands with a short vibration. When you download, share or copy the letter, a "Ready to send" stamp lands on it.
 - A timeline of the rule changes Owo Back uses (2020 guide, the levy moving from receiver to sender, the 2026 guide, the Senate audit, the end of account maintenance in 2027), with a marker for today and a source for each.
 - Small details: a scroll ruler under the header and the current section marked in the menu, Lagos time on the first sheet, a crosshair with coordinates over the drawing on a computer, a back-to-top button, and a browser tab that counts the bank fees earned while you were away.
 - The home page is laid out like a technical drawing: numbered sheets on graph paper, and Fig. 1, a diagram that runs in stages: the statement travels down the wire, the engine lights up, then each row is checked with a running total. Lines and rows draw in as you scroll, and "Run again" replays the figure. Each step ends with a title block, like the corner of a drawing, and wide screens get a sheet border with zone letters. At the bottom, a receipt for your visit counts what the banks earned while you were reading.
+- A night drawing: the moon button in the header switches to white lines on dark blue paper, revealed in a circle from the button, and the choice is remembered.
 - A command menu on a computer: press Ctrl+K (⌘K on a Mac) or "/" to jump to any section, open a sample or go back a step.
 - Every step after the first has a back button at the top left, and the phone's back gesture goes one step back instead of leaving the site. Returning to the results doesn't replay the scan.
 - Fast first load: the columns, results and claim screens load only when needed and are fetched quietly while you read the home page.

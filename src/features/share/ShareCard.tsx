@@ -11,7 +11,7 @@ function appUrl(): string {
 
 const CardFace = forwardRef<HTMLDivElement, { owedKobo: Kobo }>(function CardFace({ owedKobo }, ref) {
   return (
-    <div ref={ref} className="@container w-full">
+    <div ref={ref} className="keep-day @container w-full">
       <div className="relative flex aspect-[1200/630] w-full flex-col justify-between overflow-hidden blueprint-field p-[5cqw]">
         <span className="text-[2.6cqw] font-semibold text-paper">Owo Back</span>
         <div className="w-[80cqw] rounded-[0.5cqw] bg-paper px-[4cqw] py-[3cqw]">

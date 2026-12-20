@@ -24,7 +24,10 @@ const Face = forwardRef<HTMLDivElement, { recap: Recap }>(function Face({ recap 
   ];
 
   return (
-    <div ref={ref} className="@container relative flex h-[640px] w-[360px] flex-col overflow-hidden blueprint-field p-[8cqw] text-paper">
+    <div
+      ref={ref}
+      className="keep-day @container relative flex h-[640px] w-[360px] flex-col overflow-hidden blueprint-field p-[8cqw] text-paper"
+    >
       <span className="text-[5cqw] font-bold">Owo Back</span>
       <p className="mt-[8cqw] text-[9.5cqw] font-bold leading-[1.02] tracking-[-0.02em]">{recapTitle(recap).replace(/^Your/, 'My')}</p>
       <dl className="mt-[7cqw] space-y-[4cqw]">

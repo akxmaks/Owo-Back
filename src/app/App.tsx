@@ -5,6 +5,7 @@ import { ExternalIcon } from '../ui/ExternalIcon.tsx';
 import { Logo } from '../ui/Logo.tsx';
 import { BackButton } from './BackButton.tsx';
 import { CommandPalette, isMac, openPalette, type Command } from './CommandPalette.tsx';
+import { NightToggle, useNight } from './NightToggle.tsx';
 import { FlowSteps } from './FlowSteps.tsx';
 import { BackToTop, ScrollRuler, useActiveSection, useAwayTitle } from './homeChrome.tsx';
 import { useOfflineReady } from './offline.ts';
@@ -83,8 +84,16 @@ export function App() {
   const goBack = useStepHistory(flow.step, flow.showStep);
   const activeSection = useActiveSection(flow.step === 'upload' ? SECTION_IDS : []);
   useAwayTitle();
+  const { night, toggle: toggleNight } = useNight();
   const commands = useMemo<Command[]>(() => {
     const top: Command = { id: 'top', label: 'Back to the top', group: 'Page', run: () => window.scrollTo({ top: 0 }) };
+    const theme: Command = {
+      id: 'night',
+      label: night ? 'Switch to the day drawing' : 'Switch to the night drawing',
+      group: 'Page',
+      keywords: 'dark light theme mode colours',
+      run: () => toggleNight(),
+    };
     const source: Command = {
       id: 'source',
       label: 'Open the source code',
@@ -100,6 +109,7 @@ export function App() {
           ? [{ id: 'findings', label: 'Show what we found', group: 'Results', keywords: 'findings charges', run: () => jumpTo('findings') }]
           : []),
         top,
+        theme,
         source,
       ];
     }
@@ -128,9 +138,10 @@ export function App() {
       },
       ...JUMPS.map((jump) => ({ id: `jump-${jump.id}`, label: jump.label, group: 'Go to', run: () => jumpTo(jump.id) })),
       top,
+      theme,
       source,
     ];
-  }, [flow.step, flow.restart, flow.openSample, goBack]);
+  }, [flow.step, flow.restart, flow.openSample, goBack, night, toggleNight]);
   const showRestart = flow.step === 'audit' || flow.step === 'claim';
 
   useEffect(() => {
@@ -145,10 +156,10 @@ export function App() {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-clip">
       <header className="sticky top-0 z-40 border-b border-rule bg-paper/95 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-[max(1.25rem,env(safe-area-inset-left))] sm:px-8 2xl:max-w-[86rem]">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-[max(1.25rem,env(safe-area-inset-left))] sm:gap-6 sm:px-8 2xl:max-w-[86rem]">
           <div className="flex min-w-0 items-center gap-8">
             <button type="button" onClick={flow.restart} aria-label="Owo Back, start page" className="rounded-[2px]">
-              <Logo />
+              <Logo iconOnTiny />
             </button>
             {flow.step === 'upload' && (
               <nav aria-label="Sections" className="hidden items-center gap-6 text-sm text-ink-soft lg:flex">
@@ -171,32 +182,35 @@ export function App() {
               </nav>
             )}
           </div>
-          <button
-            type="button"
-            onClick={openPalette}
-            aria-label="Open the command menu"
-            className="mono mr-2 hidden h-9 items-center gap-2 rounded-[3px] border border-rule px-2.5 text-[0.72rem] text-ink-soft transition-colors hover:border-line hover:text-ink xl:inline-flex"
-          >
-            <svg aria-hidden viewBox="0 0 16 16" className="size-3.5">
-              <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-              <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
-            </svg>
-            {isMac() ? '⌘K' : 'Ctrl K'}
-          </button>
-          {showRestart ? (
-            <button type="button" onClick={flow.restart} className={HEADER_ACTION}>
-              Check another statement
+          <div className="flex min-w-0 items-center">
+            <button
+              type="button"
+              onClick={openPalette}
+              aria-label="Open the command menu"
+              className="mono mr-2 hidden h-9 items-center gap-2 rounded-[3px] border border-rule px-2.5 text-[0.72rem] text-ink-soft transition-colors hover:border-line hover:text-ink xl:inline-flex"
+            >
+              <svg aria-hidden viewBox="0 0 16 16" className="size-3.5">
+                <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+              </svg>
+              {isMac() ? '⌘K' : 'Ctrl K'}
             </button>
-          ) : (
-            flow.step === 'upload' && (
-              <button type="button" disabled={flow.busy} onClick={() => flow.openSample('shop')} className={HEADER_ACTION}>
-                <svg aria-hidden viewBox="0 0 16 16" className="size-4">
-                  <path d="M4 2.5h5.5L12 5v8.5H4z M9.5 2.5V5H12 M6 8h4M6 10.5h4" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                </svg>
-                Try the sample
+            <NightToggle night={night} onToggle={toggleNight} compact={showRestart} />
+            {showRestart ? (
+              <button type="button" onClick={flow.restart} className={HEADER_ACTION}>
+                Check another statement
               </button>
-            )
-          )}
+            ) : (
+              flow.step === 'upload' && (
+                <button type="button" disabled={flow.busy} onClick={() => flow.openSample('shop')} className={HEADER_ACTION}>
+                  <svg aria-hidden viewBox="0 0 16 16" className="size-4">
+                    <path d="M4 2.5h5.5L12 5v8.5H4z M9.5 2.5V5H12 M6 8h4M6 10.5h4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                  </svg>
+                  Try the sample
+                </button>
+              )
+            )}
+          </div>
         </div>
         {flow.step === 'upload' && <ScrollRuler />}
       </header>

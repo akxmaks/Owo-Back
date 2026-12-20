@@ -97,6 +97,7 @@ owo-back/
 │   │   ├── SheetFrame.tsx              drawing-sheet border on wide screens: zones A–H and 1–6, the pointer's zone is marked
 │   │   ├── homeChrome.tsx              scroll ruler, current section in the menu, back-to-top button, tab title while away
 │   │   ├── CommandPalette.tsx          command menu on Ctrl/⌘+K or "/": search, arrow keys, actions and sections of the current step
+│   │   ├── NightToggle.tsx             night drawing: dark colours with a circle reveal from the button, remembered on this device
 │   │   ├── TitleBlock.tsx              title block under each step: sheet, file, period, counts, amount owed
 │   │   ├── VisitReceipt.tsx            receipt for the visit: time on the page, fees banks earned meanwhile, charges checked, owed
 │   │   └── offline.ts                  registers the service worker, reports when the app works offline
@@ -204,7 +205,7 @@ owo-back/
 │   │   └── share/
 │   │       └── ShareCard.tsx           PNG for X, amount only
 │   └── ui/
-│       ├── theme.css                   tokens: drawing-sheet page and graph paper, ink lines, purple actions, red only for overcharges; IBM Plex Sans and Mono
+│       ├── theme.css                   tokens: drawing-sheet page and graph paper, ink lines, purple actions, red only for overcharges; IBM Plex Sans and Mono; night colours, and keep-day for the purple cards that stay the same
 │       ├── Button.tsx
 │       ├── Paper.tsx                   white panel with an ink border
 │       ├── SheetHeader.tsx             section label, rule line that draws in, sheet number

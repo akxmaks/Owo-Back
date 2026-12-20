@@ -7,6 +7,7 @@ import { todayIso } from '../../domain/dates.ts';
 import { formatNaira } from '../../domain/money.ts';
 import { Button } from '../../ui/Button.tsx';
 import { Paper } from '../../ui/Paper.tsx';
+import { Stamp } from '../../ui/Stamp.tsx';
 import { StickyBar } from '../../ui/StickyBar.tsx';
 import { ShareCard } from '../share/ShareCard.tsx';
 import { canShareFiles, downloadBlob, downloadText, mailtoLink, shareOrDownload } from './downloads.ts';
@@ -55,6 +56,7 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
   const [bankName, setBankName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
   const [copied, setCopied] = useState(false);
+  const [ready, setReady] = useState(false);
   const [letterOpen, setLetterOpen] = useState(false);
   const today = todayIso();
   const details = { fullName, bankName, accountNumber };
@@ -65,12 +67,19 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
   const sharable = canShareFiles('application/pdf');
 
   const letterBlob = async () => (await import('./letterPdf.ts')).letterPdf(letter);
-  const downloadLetter = async () => downloadBlob(await letterBlob(), letterName);
-  const shareLetter = async () => shareOrDownload(await letterBlob(), letterName, subject);
+  const downloadLetter = async () => {
+    downloadBlob(await letterBlob(), letterName);
+    setReady(true);
+  };
+  const shareLetter = async () => {
+    await shareOrDownload(await letterBlob(), letterName, subject);
+    setReady(true);
+  };
 
   const copyLetter = async () => {
     await navigator.clipboard.writeText(letter);
     setCopied(true);
+    setReady(true);
     window.setTimeout(() => setCopied(false), 2000);
   };
 
@@ -137,6 +146,12 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
             Email both files to your bank’s complaints address or take them to your branch. Ask for a complaint tracking number. You will
             need it if you escalate.
           </p>
+          {ready && (
+            <div className="mt-5 flex items-center gap-4 border-t border-rule pt-4" role="status">
+              <Stamp label="Ready to send" tone="fact" rotate={-5} haptic className="shrink-0" />
+              <p className="text-sm leading-relaxed text-ink-soft">Your letter is ready. Send it, then set the reminder in step 2.</p>
+            </div>
+          )}
         </StepSheet>
 
         <StepSheet number={2} title={`Give the bank ${COMPLAINT_DAYS} days`}>
@@ -188,7 +203,7 @@ export function ClaimScreen({ audit, onBack }: { audit: AuditState; onBack: () =
       </div>
 
       <aside className="hidden min-w-0 lg:sticky lg:top-6 lg:block">
-        <LetterPanel letter={letter} copied={copied} onCopy={copyLetter} />
+        <LetterPanel letter={letter} copied={copied} ready={ready} onCopy={copyLetter} />
       </aside>
 
       <StickyBar>

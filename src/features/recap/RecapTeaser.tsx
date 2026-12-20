@@ -7,7 +7,7 @@ export function RecapTeaser({ recap, onPlay }: { recap: Recap; onPlay: () => voi
     <button
       type="button"
       onClick={onPlay}
-      className="@container group relative flex h-full w-full flex-col items-start overflow-hidden rounded-[3px] blueprint-field px-6 py-6 text-left text-paper sm:px-8"
+      className="keep-day @container group relative flex h-full w-full flex-col items-start overflow-hidden rounded-[3px] blueprint-field px-6 py-6 text-left text-paper sm:px-8"
     >
       <NairaMark className="pointer-events-none absolute -right-16 -top-10 w-72 text-paper opacity-[0.08] transition-transform duration-500 group-hover:-rotate-6" />
       <span className="relative block text-sm font-medium text-mint">A 30-second story from your statement</span>

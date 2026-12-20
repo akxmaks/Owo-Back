@@ -80,7 +80,7 @@ export function CommandPalette({ commands }: { commands: readonly Command[] }) {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-ink/25 px-4 pt-[12vh] backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] flex items-start justify-center bg-field-deep/30 px-4 pt-[12vh] backdrop-blur-[2px]"
       onMouseDown={(event) => event.target === event.currentTarget && setOpen(false)}
     >
       <div
