@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import type { AuditReport } from '../../domain/audit/finding.ts';
 import { formatNaira } from '../../domain/money.ts';
 import type { ClassifiedTransaction } from '../../domain/transaction.ts';
@@ -45,6 +45,26 @@ export function ChargeCalendarView({ report, transactions, marks }: ChargeCalend
   const grid = useRef<HTMLDivElement>(null);
   const gridClass = useSheet(grid, 0.2);
   const shown = picked ?? calendar.worst;
+  const days = useMemo(() => calendar.weeks.flatMap((week) => week.days).filter((day) => day !== null), [calendar]);
+  const focusDate = shown?.date ?? days[0]?.date;
+
+  const move = (event: KeyboardEvent, day: CalendarDay) => {
+    const steps: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
+    const index = days.findIndex((entry) => entry.date === day.date);
+    const target =
+      event.key === 'Home'
+        ? days[0]
+        : event.key === 'End'
+          ? days.at(-1)
+          : steps[event.key] === undefined
+            ? undefined
+            : days[index + steps[event.key]!];
+    if (!target && !(event.key in steps)) return;
+    event.preventDefault();
+    if (!target) return;
+    setPicked(target);
+    grid.current?.querySelector<HTMLElement>(`[data-day="${target.date}"]`)?.focus();
+  };
 
   useEffect(() => {
     const scroller = grid.current;
@@ -89,11 +109,12 @@ export function ChargeCalendarView({ report, transactions, marks }: ChargeCalend
                     data-day={day.date}
                     type="button"
                     role="gridcell"
-                    tabIndex={day.charges > 0 ? 0 : -1}
+                    tabIndex={day.date === focusDate ? 0 : -1}
                     aria-label={`${longDate(day.date)}: ${describe(day)}`}
                     onPointerEnter={(event) => event.pointerType === 'mouse' && setPicked(day)}
                     onFocus={() => setPicked(day)}
                     onClick={() => setPicked(day)}
+                    onKeyDown={(event) => move(event, day)}
                     className={`pop size-[13px] rounded-[2px] transition-shadow ${cellColor(day)} ${
                       shown?.date === day.date ? 'shadow-[0_0_0_2px_var(--color-ink)]' : ''
                     }`}

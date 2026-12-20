@@ -38,7 +38,7 @@ Built for **Zura Hack: Beta Edition**, Fintech and payments track.
 5. **Prepares the claim.** A complaint letter (PDF), the evidence (CSV), a 30-day reminder for your calendar, and the CBN escalation address. Banks must resolve complaints on excess charges within 30 days; after that you can write to the [CBN Consumer Protection Department](https://www.cbn.gov.ng/FinInc/FinLit/LodgeComplaint.html).
 
 6. **Checks a single alert.** No statement at hand? Paste one or more debit or credit alerts from your bank, as SMS or email text. Each alert gets its own verdict: may be owed, within the limit, ask your bank, or what is missing to check it (for example the alert for the transfer behind a fee). Labelled multi-line alerts, one-line alerts and app notifications are all read; balances and account numbers are ignored.
-7. **Checks one transfer by hand.** Type the amount, the date and what the bank took. You see the transfer fee band of the guide in force that day, the VAT, the stamp duty, the most the bank may take in total, and how much more it took, with the CBN section. Bars show what the same transfer cost under the 2020 rules, in January–April 2026 and from May 2026.
+7. **Checks one transfer by hand.** Type or slide the amount, pick the date and type what the bank took. You see the transfer fee band of the guide in force that day, the VAT, the stamp duty, the most the bank may take in total, and how much more it took, with the CBN section. Bars show what the same transfer cost under the 2020 rules, in January–April 2026 and from May 2026.
 
 Owo Back never says a bank broke the law. It says "possible overcharge", "duplicate" or "worth checking", always with the rule.
 

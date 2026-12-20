@@ -7,6 +7,7 @@ import { ExternalIcon } from '../../ui/ExternalIcon.tsx';
 import { SheetHeader } from '../../ui/SheetHeader.tsx';
 import { Stamp } from '../../ui/Stamp.tsx';
 import { useSheet, vars } from '../../ui/useSheet.ts';
+import { AmountRuler } from './AmountRuler.tsx';
 import { FeeHistory } from './FeeHistory.tsx';
 
 const AMOUNTS = [3_000, 20_000, 150_000];
@@ -202,6 +203,7 @@ export function FeeCalculator() {
                   </Pick>
                 ))}
               </div>
+              <AmountRuler amount={amount} onPick={(value) => setAmountText(value.toLocaleString('en-NG'))} />
             </Field>
             <Field id={`${id}-date`} label="Date of the transfer">
               <input

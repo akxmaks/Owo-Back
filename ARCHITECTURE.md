@@ -170,6 +170,7 @@ owo-back/
 │   │   │   ├── RuleBook.tsx            sheet 4: table of every check, its rule and the CBN section
 │   │   │   ├── RuleTimeline.tsx        sheet 5: dates of the rule changes with a marker for today
 │   │   │   ├── FeeCalculator.tsx       sheet 6: one transfer checked by hand against the rule of its date
+│   │   │   ├── AmountRuler.tsx         slider for the amount on a ₦100–₦1,000,000 scale, with the ₦5,000, ₦10,000 and ₦50,000 limits marked
 │   │   │   ├── FeeHistory.tsx          the same transfer under the 2020 rules, January–April 2026 and from May 2026, as bars
 │   │   │   ├── HeroCrosshair.tsx       crosshair with coordinates over the hero drawing on a computer
 │   │   │   └── UploadFaq.tsx           short questions and answers
@@ -186,7 +187,7 @@ owo-back/
 │   │   │   ├── StatementScan.tsx       the statement ticking past, overcharges get stamped
 │   │   │   ├── OwedCounter.tsx         animated "your bank may owe you ₦X"
 │   │   │   ├── ChargesByMonth.tsx      stacked monthly bars, May 2026 guide marker, tooltip, table view
-│   │   │   ├── ChargeCalendar.tsx      every day of the statement as a cell, coloured by charges and amount owed; tap a day for details
+│   │   │   ├── ChargeCalendar.tsx      every day of the statement as a cell, coloured by charges and amount owed; tap a day or use the arrow keys
 │   │   │   ├── chargeCalendar.ts       days → Monday-first weeks: charges, flagged rows and amount owed per day, worst day
 │   │   │   ├── FindingGroupView.tsx    one group of findings with rule citation and cases
 │   │   │   └── summarize.ts            groups findings, marks rows, monthly bars
