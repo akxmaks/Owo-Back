@@ -9,6 +9,7 @@ import { RecapStory } from '../recap/RecapStory.tsx';
 import { RecapTeaser } from '../recap/RecapTeaser.tsx';
 import { AuditSummary } from './AuditSummary.tsx';
 import { ChargesByMonth } from './ChargesByMonth.tsx';
+import { ChargeCalendarView } from './ChargeCalendar.tsx';
 import { FindingGroupView } from './FindingGroupView.tsx';
 import { StatementScan } from './StatementScan.tsx';
 import { chargeCount, flaggedChargeCount, groupFindings, markedRows, monthlyBars } from './summarize.ts';
@@ -80,6 +81,10 @@ export function AuditScreen({ audit, onClaim }: AuditScreenProps) {
             <div className="mt-5">
               <ChargesByMonth bars={bars} />
             </div>
+          </Paper>
+
+          <Paper className="px-5 py-6 sm:px-8">
+            <ChargeCalendarView report={report} transactions={transactions} marks={marks} />
           </Paper>
 
           <Paper id="findings" className="scroll-mt-6 overflow-hidden">

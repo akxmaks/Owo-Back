@@ -1,9 +1,10 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { UploadScreen } from '../features/upload/UploadScreen.tsx';
 import { ExternalIcon } from '../ui/ExternalIcon.tsx';
 import { Logo } from '../ui/Logo.tsx';
 import { BackButton } from './BackButton.tsx';
+import { CommandPalette, isMac, openPalette, type Command } from './CommandPalette.tsx';
 import { FlowSteps } from './FlowSteps.tsx';
 import { BackToTop, ScrollRuler, useActiveSection, useAwayTitle } from './homeChrome.tsx';
 import { useOfflineReady } from './offline.ts';
@@ -22,6 +23,21 @@ const SECTION_LINKS = [
   { id: 'myths', label: 'Myth or fact' },
 ];
 const SECTION_IDS = SECTION_LINKS.map((link) => link.id);
+const JUMPS = [
+  { id: 'how', label: 'How it works' },
+  { id: 'rules', label: 'What it checks' },
+  { id: 'timeline', label: 'What changed, and when' },
+  { id: 'fees', label: 'Check one transfer' },
+  { id: 'alerts', label: 'Check a debit alert' },
+  { id: 'myths', label: 'Myth or fact' },
+  { id: 'faq-title', label: 'Questions' },
+];
+
+function jumpTo(id: string) {
+  const target = document.getElementById(id);
+  const section = target?.closest('section') ?? target;
+  section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 const HEADER_ACTION =
   'inline-flex h-9 shrink-0 items-center gap-2 rounded-[3px] bg-flag-wash px-3 text-sm font-medium text-flag ring-1 ring-flag/35 transition-colors hover:bg-flag hover:text-paper disabled:opacity-60';
 
@@ -67,6 +83,54 @@ export function App() {
   const goBack = useStepHistory(flow.step, flow.showStep);
   const activeSection = useActiveSection(flow.step === 'upload' ? SECTION_IDS : []);
   useAwayTitle();
+  const commands = useMemo<Command[]>(() => {
+    const top: Command = { id: 'top', label: 'Back to the top', group: 'Page', run: () => window.scrollTo({ top: 0 }) };
+    const source: Command = {
+      id: 'source',
+      label: 'Open the source code',
+      group: 'Page',
+      keywords: 'github repo',
+      run: () => window.open(SOURCE_URL, '_blank', 'noopener'),
+    };
+    if (flow.step !== 'upload') {
+      return [
+        { id: 'restart', label: 'Check another statement', group: 'Actions', keywords: 'new upload restart', run: flow.restart },
+        { id: 'back', label: BACK_LABEL[flow.step], group: 'Actions', keywords: 'previous back', run: goBack },
+        ...(flow.step === 'audit'
+          ? [{ id: 'findings', label: 'Show what we found', group: 'Results', keywords: 'findings charges', run: () => jumpTo('findings') }]
+          : []),
+        top,
+        source,
+      ];
+    }
+    return [
+      { id: 'sample-shop', label: 'Try the sample statement', group: 'Actions', keywords: 'demo shop', run: () => flow.openSample('shop') },
+      {
+        id: 'sample-student',
+        label: 'Try the student sample',
+        group: 'Actions',
+        keywords: 'demo wallet ada',
+        run: () => flow.openSample('student'),
+      },
+      {
+        id: 'sample-trader',
+        label: 'Try the trader sample',
+        group: 'Actions',
+        keywords: 'demo excel musa',
+        run: () => flow.openSample('trader'),
+      },
+      {
+        id: 'choose',
+        label: 'Check my own statement',
+        group: 'Actions',
+        keywords: 'upload file pdf excel csv',
+        run: () => document.querySelector<HTMLButtonElement>('[data-choose-statement]')?.click(),
+      },
+      ...JUMPS.map((jump) => ({ id: `jump-${jump.id}`, label: jump.label, group: 'Go to', run: () => jumpTo(jump.id) })),
+      top,
+      source,
+    ];
+  }, [flow.step, flow.restart, flow.openSample, goBack]);
   const showRestart = flow.step === 'audit' || flow.step === 'claim';
 
   useEffect(() => {
@@ -107,6 +171,18 @@ export function App() {
               </nav>
             )}
           </div>
+          <button
+            type="button"
+            onClick={openPalette}
+            aria-label="Open the command menu"
+            className="mono mr-2 hidden h-9 items-center gap-2 rounded-[3px] border border-rule px-2.5 text-[0.72rem] text-ink-soft transition-colors hover:border-line hover:text-ink xl:inline-flex"
+          >
+            <svg aria-hidden viewBox="0 0 16 16" className="size-3.5">
+              <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M10.5 10.5L14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="square" />
+            </svg>
+            {isMac() ? '⌘K' : 'Ctrl K'}
+          </button>
           {showRestart ? (
             <button type="button" onClick={flow.restart} className={HEADER_ACTION}>
               Check another statement
@@ -185,6 +261,7 @@ export function App() {
         <SiteFooter audit={flow.audit} />
       </div>
       <SheetFrame />
+      <CommandPalette commands={commands} />
       {flow.step === 'upload' && <BackToTop />}
     </div>
   );

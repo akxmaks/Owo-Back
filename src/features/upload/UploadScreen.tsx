@@ -107,7 +107,7 @@ export function UploadScreen({ busy, error, offlineReady, locked, onFile, onSamp
               >
                 <div className="flex flex-col gap-4">
                   <div className="flex flex-wrap gap-3">
-                    <Button ref={chooseButton} disabled={busy} onClick={() => input.current?.click()}>
+                    <Button ref={chooseButton} data-choose-statement="" disabled={busy} onClick={() => input.current?.click()}>
                       <svg aria-hidden viewBox="0 0 16 16" className="size-4">
                         <path
                           d="M8 11V3M4.5 6.5L8 3l3.5 3.5M3 13h10"

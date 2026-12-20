@@ -7,6 +7,7 @@ import { ExternalIcon } from '../../ui/ExternalIcon.tsx';
 import { SheetHeader } from '../../ui/SheetHeader.tsx';
 import { Stamp } from '../../ui/Stamp.tsx';
 import { useSheet, vars } from '../../ui/useSheet.ts';
+import { FeeHistory } from './FeeHistory.tsx';
 
 const AMOUNTS = [3_000, 20_000, 150_000];
 const DATES: readonly { label: string; date: () => string }[] = [
@@ -259,6 +260,7 @@ export function FeeCalculator() {
                   <Line label={`Most your bank may take`} value={formatNaira(cost.total)} strong />
                 </dl>
                 {charged !== null && <Verdict charged={charged} cost={cost} />}
+                <FeeHistory amount={amount} date={safeDate} />
                 <a
                   href={cost.feeSource.url}
                   target="_blank"

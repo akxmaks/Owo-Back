@@ -96,6 +96,7 @@ owo-back/
 │   │   ├── SiteFooter.tsx              disclaimer, visit receipt, rule and project link columns
 │   │   ├── SheetFrame.tsx              drawing-sheet border on wide screens: zones A–H and 1–6, the pointer's zone is marked
 │   │   ├── homeChrome.tsx              scroll ruler, current section in the menu, back-to-top button, tab title while away
+│   │   ├── CommandPalette.tsx          command menu on Ctrl/⌘+K or "/": search, arrow keys, actions and sections of the current step
 │   │   ├── TitleBlock.tsx              title block under each step: sheet, file, period, counts, amount owed
 │   │   ├── VisitReceipt.tsx            receipt for the visit: time on the page, fees banks earned meanwhile, charges checked, owed
 │   │   └── offline.ts                  registers the service worker, reports when the app works offline
@@ -168,6 +169,7 @@ owo-back/
 │   │   │   ├── RuleBook.tsx            sheet 4: table of every check, its rule and the CBN section
 │   │   │   ├── RuleTimeline.tsx        sheet 5: dates of the rule changes with a marker for today
 │   │   │   ├── FeeCalculator.tsx       sheet 6: one transfer checked by hand against the rule of its date
+│   │   │   ├── FeeHistory.tsx          the same transfer under the 2020 rules, January–April 2026 and from May 2026, as bars
 │   │   │   ├── HeroCrosshair.tsx       crosshair with coordinates over the hero drawing on a computer
 │   │   │   └── UploadFaq.tsx           short questions and answers
 │   │   ├── alerts/
@@ -183,6 +185,8 @@ owo-back/
 │   │   │   ├── StatementScan.tsx       the statement ticking past, overcharges get stamped
 │   │   │   ├── OwedCounter.tsx         animated "your bank may owe you ₦X"
 │   │   │   ├── ChargesByMonth.tsx      stacked monthly bars, May 2026 guide marker, tooltip, table view
+│   │   │   ├── ChargeCalendar.tsx      every day of the statement as a cell, coloured by charges and amount owed; tap a day for details
+│   │   │   ├── chargeCalendar.ts       days → Monday-first weeks: charges, flagged rows and amount owed per day, worst day
 │   │   │   ├── FindingGroupView.tsx    one group of findings with rule citation and cases
 │   │   │   └── summarize.ts            groups findings, marks rows, monthly bars
 │   │   ├── claim/
@@ -217,6 +221,7 @@ owo-back/
 │       └── Logo.tsx
 └── tests/
     ├── domain/                         rules, audit, money, classify, linkFees, reversals, claim, recap, facts, transfer cost
+    ├── features/                       charge calendar on the demo statement: days, weeks, totals match the results
     └── parsing/                        values, columns, HTML/XML tables, pasted alerts and their verdicts, the persona samples, and the full PDF/CSV pipeline on the demo statement
 ```
 
