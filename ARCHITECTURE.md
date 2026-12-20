@@ -68,6 +68,7 @@ owo-back/
 ├── package.json                        scripts and dependencies
 ├── tsconfig.json                       strict TypeScript
 ├── vite.config.ts                      Vite + React + worker config
+├── docs/screens/                       screenshots used in the README
 ├── public/
 │   ├── favicon.svg                     app icon
 │   ├── icon-192.png, icon-512.png      install icons
@@ -188,7 +189,7 @@ owo-back/
 │   │   │   ├── OwedCounter.tsx         animated "your bank may owe you ₦X"
 │   │   │   ├── ChargesByMonth.tsx      stacked monthly bars, May 2026 guide marker, tooltip, table view
 │   │   │   ├── ChargeCalendar.tsx      every day of the statement as a cell, coloured by charges and amount owed; tap a day or use the arrow keys
-│   │   │   ├── chargeCalendar.ts       days → Monday-first weeks: charges, flagged rows and amount owed per day, worst day
+│   │   │   ├── chargeCalendar.ts       days → Monday-first weeks: charges, flagged rows and amount owed per day, worst day, longest run of days over the rules
 │   │   │   ├── FindingGroupView.tsx    one group of findings with rule citation and cases
 │   │   │   └── summarize.ts            groups findings, marks rows, monthly bars
 │   │   ├── claim/

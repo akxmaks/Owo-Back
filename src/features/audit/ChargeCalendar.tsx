@@ -26,6 +26,10 @@ function longDate(date: string): string {
   });
 }
 
+function shortDate(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+
 function describe(day: CalendarDay): string {
   const charges = day.charges === 0 ? 'no charges' : day.charges === 1 ? '1 charge' : `${day.charges} charges`;
   if (day.owedKobo > 0) return `${charges} · ${formatNaira(day.owedKobo)} may be owed`;
@@ -85,6 +89,15 @@ export function ChargeCalendarView({ report, transactions, marks }: ChargeCalend
         Every day of the statement{calendar.trimmed ? ', last 12 months' : ''}. Red days are days your bank took more than the rules allow.
         Tap a day to see it.
       </p>
+
+      {calendar.streak && calendar.streak.days > 1 && (
+        <p className="mt-4 flex flex-wrap items-baseline gap-x-2 border-l-2 border-stamp pl-3 text-sm">
+          <span className="font-semibold text-stamp">{calendar.streak.days} days in a row</span>
+          <span className="text-ink-soft">
+            over the rules, {shortDate(calendar.streak.from)} to {shortDate(calendar.streak.to)} · {formatNaira(calendar.streak.owedKobo)}
+          </span>
+        </p>
+      )}
 
       <div ref={grid} className={`relative -mx-5 mt-5 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0 ${gridClass}`}>
         <div className="inline-flex gap-[3px]" role="grid" aria-label="Charges per day">

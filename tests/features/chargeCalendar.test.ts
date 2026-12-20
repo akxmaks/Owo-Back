@@ -44,4 +44,22 @@ describe('buildChargeCalendar', () => {
     expect(calendar.worst?.level).toBe(4);
     expect(days.every((day) => (day.tone === 'owed') === day.owedKobo > 0)).toBe(true);
   });
+
+  it('finds the longest run of days over the rules', () => {
+    const { report, transactions, marks } = shop();
+    const calendar = buildChargeCalendar(report, transactions, marks);
+    const days = calendar.weeks.flatMap((week) => week.days).filter((day) => day !== null);
+    const streak = calendar.streak!;
+    const run = days.filter((day) => day.date >= streak.from && day.date <= streak.to);
+    expect(run).toHaveLength(streak.days);
+    expect(run.every((day) => day.owedKobo > 0)).toBe(true);
+    expect(run.reduce((sum, day) => sum + day.owedKobo, 0)).toBe(streak.owedKobo);
+    let longest = 0;
+    let current = 0;
+    for (const day of days) {
+      current = day.owedKobo > 0 ? current + 1 : 0;
+      longest = Math.max(longest, current);
+    }
+    expect(streak.days).toBe(longest);
+  });
 });

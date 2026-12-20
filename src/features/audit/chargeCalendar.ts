@@ -33,6 +33,33 @@ export interface ChargeCalendar {
   owedDays: number;
   totalDays: number;
   worst: CalendarDay | null;
+  streak: CalendarStreak | null;
+}
+
+export interface CalendarStreak {
+  from: IsoDate;
+  to: IsoDate;
+  days: number;
+  owedKobo: Kobo;
+}
+
+function longestStreak(days: readonly CalendarDay[]): CalendarStreak | null {
+  let best: CalendarStreak | null = null;
+  let runStart = 0;
+  let runOwed = 0;
+  days.forEach((day, index) => {
+    if (day.owedKobo <= 0) {
+      runStart = index + 1;
+      runOwed = 0;
+      return;
+    }
+    runOwed += day.owedKobo;
+    const length = index - runStart + 1;
+    if (!best || length > best.days || (length === best.days && runOwed > best.owedKobo)) {
+      best = { from: days[runStart]!.date, to: day.date, days: length, owedKobo: runOwed };
+    }
+  });
+  return best;
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -124,5 +151,6 @@ export function buildChargeCalendar(
     owedDays: values.filter((day) => day.owedKobo > 0).length,
     totalDays: daysBetween(firstDay, lastDay) + 1,
     worst,
+    streak: longestStreak(weeks.flatMap((week) => week.days).filter((day) => day !== null)),
   };
 }
